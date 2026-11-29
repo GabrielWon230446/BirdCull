@@ -128,15 +128,27 @@ The training and evaluation code is in [`eyemodel/`](eyemodel), the evaluation i
 
 ## Installation
 
-1. From the [latest release](https://github.com/GabrielWon230446/BirdCull/releases/latest), download all three files into one folder:
-   `BirdCull-Setup-2.0.exe`, `BirdCull-Setup-2.0-1.bin` and `BirdCull-Setup-2.0-2.bin`.
-2. Run `BirdCull-Setup-2.0.exe`. The installer asks for its own language, whether to install for all users or
-   only for you, the install location, and BirdCull's interface language.
+The [latest release](https://github.com/GabrielWon230446/BirdCull/releases/latest) offers two installers.
+Both install the same program. On a computer without an NVIDIA graphics card the online installer downloads far
+less; with one, both come to about the same size.
 
-**Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space. An NVIDIA graphics card makes the
-analysis much faster; without one BirdCull runs on the CPU.
+| | Online installer | Offline installer |
+| --- | --- | --- |
+| Download | `BirdCull-Setup-2.0-online.exe` (3 MB) | `BirdCull-Setup-2.0.exe` + `BirdCull-Setup-2.0-1.bin` + `BirdCull-Setup-2.0-2.bin` (3.5 GB), all in one folder |
+| During setup | Downloads BirdCull (0.5 GB) from this release and PyTorch from its official site: **3.8 GB** in all with an NVIDIA graphics card, **0.7 GB** for processor only | Needs no internet connection |
+| Processing | You choose NVIDIA GPU or processor only (preselected from the installed NVIDIA driver) | NVIDIA GPU when there is one, otherwise the processor |
 
-The installer is not code-signed, so Windows SmartScreen may warn about it: choose **More info → Run anyway**.
+Run the installer you downloaded. It asks for its own language, whether to install for all users or only for
+you, the install location, and BirdCull's interface language.
+
+The online installer gets PyTorch from download.pytorch.org; in mainland China it tries PyTorch's Aliyun
+mirror first. Every download is checked against its SHA-256, and after a failed download **Retry** carries on
+from the file that failed.
+
+**Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space (much less for a processor-only
+install). An NVIDIA graphics card makes the analysis much faster.
+
+The installers are not code-signed, so Windows SmartScreen may warn about them: choose **More info → Run anyway**.
 
 ## Running from source
 
@@ -155,7 +167,9 @@ python -m birdcull.gui                         # the desktop app
 ```
 
 `python -m pytest` runs the tests. `packaging/BirdCull.spec` (PyInstaller) builds the app folder and
-`packaging/installer.iss` (Inno Setup 6) the installer.
+`packaging/installer.iss` (Inno Setup 6) the offline installer. For the online installer,
+`packaging/build_online.py <app folder> <out> --version 2.0` packs the app folder into the release parts
+(PyTorch excluded) and `installer.iss` is compiled with `/DOnline /DPayloadDir=<out>` (needs Inno Setup 6.5 or later).
 
 ## Licence
 
