@@ -152,8 +152,10 @@ you, the install location, and BirdCull's interface language.
 The online installer downloads BirdCull from this GitHub release and PyTorch from download.pytorch.org. Only
 when Windows' region is set to China (Settings → Time & language → Language & region) does it try PyTorch's
 Aliyun mirror first; the display language plays no part. To pick the PyTorch source yourself, start the
-installer with `/MIRROR=pytorch` or `/MIRROR=aliyun`. Every download is checked against its SHA-256, and after
-a failed download **Retry** carries on from the file that failed.
+installer with `/MIRROR=pytorch` or `/MIRROR=aliyun`. BirdCull's own files come in pieces of at most 20 MB, so a
+connection that breaks off (common to GitHub from mainland China) only costs one piece. Every download is checked
+against its SHA-256 and tried up to four times on its own; after that, **Retry** carries on from the file that
+failed.
 
 **Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space (about 2.5 GB with AMD / Intel graphics
 through the online installer). A graphics card that supports DirectX 12 makes the analysis much faster.

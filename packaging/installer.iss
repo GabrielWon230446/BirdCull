@@ -23,6 +23,9 @@
 ; called "CPU only": owners of fast AMD cards would read that as "no acceleration for AMD".
 ; Each choice shows its whole download; the Ready page splits it into BirdCull, DirectML models and PyTorch.
 ; Every download is checked against its SHA-256; after a failure, Retry goes on from the file that failed.
+; BirdCull's archives come in pieces of at most 20 MiB (build_online.py), joined in {tmp} after downloading
+; (JoinPieces), and each file is tried AutoTries times before asking: Inno's downloader cannot resume and keeps a
+; file cut short by a dropped connection (common from mainland China to GitHub), reporting only a wrong hash.
 ; Options: /TORCH=gpu|cpu  /MIRROR=aliyun|pytorch  /PARTSURL=<base URL of the parts, ending in />.
 
 #define AppName "BirdCull"
@@ -117,7 +120,8 @@ en.DownloadTotalDml=%1 in all (BirdCull %2, DirectML models %3, PyTorch %4)
 en.DownloadTitle=Downloading
 en.DownloadDesc=Downloading BirdCull and PyTorch. Keep the computer connected to the internet.
 en.DownloadItem=File %1 of %2: %3 (%4)
-en.DownloadFailed=Could not download %1:%n%n%2%nClick Retry to go on from this file; files already downloaded are kept. If downloading keeps failing, use the offline installer (BirdCull-Setup-{#AppVersion}.exe and its .bin files).
+en.DownloadFailed=Could not download %1 (tried %3 times):%n%n%2%n"The hash of the file is incorrect" usually means the connection broke off and the file arrived incomplete. Click Retry to go on from this file; files already downloaded are kept. If downloading keeps failing, use the offline installer (BirdCull-Setup-{#AppVersion}.exe and its .bin files).
+en.JoinFailed=Could not put the downloaded pieces back together:%n%n%1
 en.NoSpace=Not enough space on %1 for the downloads: about %2 is needed, %3 is free.
 zh.ComputeTitle=运算方式
 zh.ComputeDesc=BirdCull 用什么运行识别模型？
@@ -133,7 +137,8 @@ zh.DownloadTotalDml=共约 %1（BirdCull %2，DirectML 模型 %3，PyTorch %4）
 zh.DownloadTitle=正在下载
 zh.DownloadDesc=正在下载 BirdCull 和 PyTorch，请保持网络连接。
 zh.DownloadItem=第 %1 / %2 个文件：%3（%4）
-zh.DownloadFailed=无法下载 %1：%n%n%2%n点击“重试”从这个文件继续，已下载完的文件会保留。如果一直无法下载，可以改用离线安装包（BirdCull-Setup-{#AppVersion}.exe 及同名的 .bin 文件）。
+zh.DownloadFailed=无法下载 %1（已尝试 %3 次）：%n%n%2%n提示“文件哈希值不正确”，通常是网络连接中途断开、文件没有下载完整。点击“重试”从这个文件继续，已下载完的文件会保留。如果一直无法下载，可以改用离线安装包（BirdCull-Setup-{#AppVersion}.exe 及同名的 .bin 文件）。
+zh.JoinFailed=无法合并下载的文件：%n%n%1
 zh.NoSpace=%1 空间不足，无法下载：约需 %2，目前可用 %3。
 #endif
 
@@ -170,10 +175,13 @@ var
 #ifdef Online
   ComputePage: TInputOptionWizardPage;
   DownloadPage: TDownloadWizardPage;
-  INames, IShas, IUrl1, IUrl2, IKinds: TArrayOfString;
+  INames, IShas, IUrl1, IUrl2, IKinds, IJoin: TArrayOfString;
   ISizes: array of Int64;
-  IDone: array of Boolean;
+  IDone, IJoined: array of Boolean;
   Aborted: Boolean;
+
+const
+  AutoTries = 4;  { attempts per file before asking: a dropped connection usually works out on the next try }
 
 function GetUserGeoID(GeoClass: Integer): Integer; external 'GetUserGeoID@kernel32.dll stdcall';
 
@@ -182,16 +190,18 @@ begin
   Result := ExpandConstant('{param:PARTSURL|{#PartsUrl}}');
 end;
 
-procedure AddItem(const Name, Sha: String; const Size: Int64; const Url1, Url2, Kind: String);
+{ Join: '' for a file downloaded whole, else the archive this piece belongs to (its pieces are consecutive items;
+  JoinPieces puts them together in the temporary folder after downloading) }
+procedure AddItem(const Name, Sha: String; const Size: Int64; const Url1, Url2, Kind, Join: String);
 var
   N: Integer;
 begin
   N := GetArrayLength(INames);
   SetArrayLength(INames, N + 1); SetArrayLength(IShas, N + 1); SetArrayLength(ISizes, N + 1);
   SetArrayLength(IUrl1, N + 1); SetArrayLength(IUrl2, N + 1); SetArrayLength(IKinds, N + 1);
-  SetArrayLength(IDone, N + 1);
+  SetArrayLength(IJoin, N + 1); SetArrayLength(IDone, N + 1); SetArrayLength(IJoined, N + 1);
   INames[N] := Name; IShas[N] := Sha; ISizes[N] := Size; IUrl1[N] := Url1; IUrl2[N] := Url2; IKinds[N] := Kind;
-  IDone[N] := False;
+  IJoin[N] := Join; IDone[N] := False; IJoined[N] := False;
 end;
 
 #include AddBackslash(PayloadDir) + "payload_code.iss"
@@ -343,7 +353,8 @@ var
   Drive: String;
 begin
   Result := True;
-  Need := AppBytes + TorchBytes + 300000000;
+  { + an archive's pieces and the joined archive exist together for a moment (the ONNX part, 0.4 GB, is the largest) }
+  Need := AppBytes + TorchBytes + 800000000;
   Drive := ExtractFileDrive(ExpandConstant('{tmp}'));
   if GetSpaceOnDisk64(Drive, Free, Total) and (Free < Need) then begin
     SuppressibleMsgBox(FmtMessage(CustomMessage('NoSpace'), [Drive, SizeText(Need), SizeText(Free)]),
@@ -352,11 +363,62 @@ begin
   end;
 end;
 
+{ Puts each downloaded archive back together from its pieces (consecutive items with the same IJoin) in the
+  temporary folder, where [Files] unpacks it, and deletes the pieces. Archives joined before (Back, then Install
+  again) are skipped. }
+function JoinPieces(var Err: String): Boolean;
+var
+  I, J, K: Integer;
+  Name: String;
+  Dest, Src: TFileStream;
+begin
+  Result := True;
+  I := 0;
+  while I < GetArrayLength(INames) do begin
+    Name := IJoin[I];
+    if (Name = '') or (not Needed(I)) or IJoined[I] then begin
+      I := I + 1;
+      Continue;
+    end;
+    J := I;
+    while (J < GetArrayLength(INames)) and (IJoin[J] = Name) do
+      J := J + 1;
+    Log('Joining ' + IntToStr(J - I) + ' pieces into ' + Name);
+    Dest := nil;
+    try
+      Dest := TFileStream.Create(ExpandConstant('{tmp}\') + Name, fmCreate);
+      for K := I to J - 1 do begin
+        Src := TFileStream.Create(ExpandConstant('{tmp}\') + INames[K], fmOpenRead or fmShareDenyWrite);
+        try
+          Dest.CopyFrom(Src, Src.Size, 1048576);
+        finally
+          Src.Free;
+        end;
+      end;
+    except
+      Err := Name + ': ' + GetExceptionMessage;
+      Result := False;
+    end;
+    if Dest <> nil then
+      Dest.Free;
+    if not Result then begin
+      DeleteFile(ExpandConstant('{tmp}\') + Name);
+      Exit;
+    end;
+    for K := I to J - 1 do begin
+      DeleteFile(ExpandConstant('{tmp}\') + INames[K]);
+      IJoined[K] := True;
+    end;
+    I := J;
+  end;
+end;
+
 { Downloads every file the chosen setup needs into the temporary folder; files already downloaded (and checked)
-  are skipped, so Retry goes on from the file that failed. }
+  are skipped, so Retry goes on from the file that failed. A failed file is tried AutoTries times before asking:
+  from mainland China, connections to GitHub often break off, which Inno reports as a wrong checksum. }
 function DownloadAll: Boolean;
 var
-  I, K, Total: Integer;
+  I, K, Total, Tries: Integer;
   Ok: Boolean;
   Err: String;
 begin
@@ -378,15 +440,24 @@ begin
       K := K + 1;
       if IDone[I] then
         Continue;
+      Tries := 0;
       repeat
         Err := '';
         Ok := TryDownload(I, K, Total, Err);
-        if (not Ok) and (Aborted or WizardSilent or
-            (SuppressibleMsgBox(FmtMessage(CustomMessage('DownloadFailed'), [INames[I], Err]),
+        Tries := Tries + 1;
+        if (not Ok) and (not Aborted) and (Tries mod AutoTries <> 0) then begin
+          Log('Trying ' + INames[I] + ' again (attempt ' + IntToStr(Tries + 1) + ')');
+          Sleep(2000);
+        end else if (not Ok) and (Aborted or WizardSilent or
+            (SuppressibleMsgBox(FmtMessage(CustomMessage('DownloadFailed'), [INames[I], Err, IntToStr(Tries)]),
              mbError, MB_RETRYCANCEL, IDCANCEL) <> IDRETRY)) then
           Exit;
       until Ok;
       IDone[I] := True;
+    end;
+    if not JoinPieces(Err) then begin
+      SuppressibleMsgBox(FmtMessage(CustomMessage('JoinFailed'), [Err]), mbCriticalError, MB_OK, IDOK);
+      Exit;
     end;
     Result := True;
   finally
