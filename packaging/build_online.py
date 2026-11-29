@@ -233,7 +233,8 @@ def main():
             code.append(f"  AddItem({pas(w['file'])}, {pas(w['sha'])}, {w['size']}, {pas(w['urls'][0])}, "
                         f"{pas(w['urls'][1])}, '{kind}', '');")
     code.append("end;")
-    (out / "release_files.txt").write_text("\n".join(release) + "\n", encoding="utf-8")
+    with open(out / "release_files.txt", "w", encoding="utf-8", newline="\n") as f:  # no \r: read by shell loops
+        f.write("\n".join(release) + "\n")
     (out / "payload_files.iss").write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
     (out / "payload_code.iss").write_text("\n".join(code) + "\n", encoding="utf-8-sig")
     app = sum(p[1] for p, k in zip(packed, kinds) if k == "app")
