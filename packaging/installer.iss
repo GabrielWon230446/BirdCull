@@ -15,7 +15,7 @@
 ;
 ; Online installer (/DOnline /DPayloadDir=<folder from packaging\build_online.py>): one small Setup.exe that
 ; downloads while installing. BirdCull's own files (about 0.5 GB, zip parts) come from the GitHub release
-; v<AppVersion>; PyTorch comes from its official wheels, from download.pytorch.org or, in China, from the Aliyun
+; v<AppVersion>; PyTorch comes from its official wheels, from download.pytorch.org or, when Windows' region is set to China, from the Aliyun
 ; mirror first (the other source is tried when one fails). A page asks for NVIDIA GPU (PyTorch GPU wheel, 3.3 GB)
 ; or CPU only (CPU wheels of torch and torchvision, 0.2 GB), preselected from the NVIDIA driver (nvcuda.dll).
 ; Every download is checked against its SHA-256; after a failure, Retry goes on from the file that failed.
@@ -223,8 +223,16 @@ begin
     Result := True
   else if M = 'pytorch' then
     Result := False
-  else  { mainland China: Windows location China (geo id 45) or Chinese (Simplified, PRC) display language }
-    Result := (GetUserGeoID(16) = 45) or (GetUILanguage = $0804);
+  else begin
+    { mainland China: Windows' region setting is China (geo id 45). Not the display language: many people
+      outside China use Windows in Chinese, and the mirror is slow from abroad (a slow download is not retried
+      from the other source, only a failed one) }
+    Result := GetUserGeoID(16) = 45;
+    if Result then
+      Log('Windows region: China (geo id 45), PyTorch from the Aliyun mirror first')
+    else
+      Log('Windows region: geo id ' + IntToStr(GetUserGeoID(16)) + ', PyTorch from download.pytorch.org first');
+  end;
 end;
 
 function Needed(I: Integer): Boolean;

@@ -141,9 +141,11 @@ less; with one, both come to about the same size.
 Run the installer you downloaded. It asks for its own language, whether to install for all users or only for
 you, the install location, and BirdCull's interface language.
 
-The online installer gets PyTorch from download.pytorch.org; in mainland China it tries PyTorch's Aliyun
-mirror first. Every download is checked against its SHA-256, and after a failed download **Retry** carries on
-from the file that failed.
+The online installer downloads BirdCull from this GitHub release and PyTorch from download.pytorch.org. Only
+when Windows' region is set to China (Settings → Time & language → Language & region) does it try PyTorch's
+Aliyun mirror first; the display language plays no part. To pick the PyTorch source yourself, start the
+installer with `/MIRROR=pytorch` or `/MIRROR=aliyun`. Every download is checked against its SHA-256, and after
+a failed download **Retry** carries on from the file that failed.
 
 **Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space (much less for a processor-only
 install). An NVIDIA graphics card makes the analysis much faster.
