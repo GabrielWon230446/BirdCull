@@ -130,37 +130,21 @@ The training and evaluation code is in [`eyemodel/`](eyemodel), the evaluation i
 
 ## Installation
 
-The [latest release](https://github.com/GabrielWon230446/BirdCull/releases/latest) offers two installers.
-Both install the same program. On a computer without an NVIDIA graphics card the online installer downloads far
-less; with one, both come to about the same size.
-
-| | Online installer | Offline installer |
-| --- | --- | --- |
-| Download | `BirdCull-Setup-2.1-online.exe` (3 MB) | `BirdCull-Setup-2.1.exe` + `BirdCull-Setup-2.1-1.bin` + `BirdCull-Setup-2.1-2.bin` (3.9 GB), all in one folder |
-| During setup | Downloads BirdCull from this release and PyTorch from its official site: **3.8 GB** in all for NVIDIA graphics, **1.1 GB** for AMD or Intel graphics | Needs no internet connection |
-| Processing | You choose NVIDIA graphics (CUDA) or AMD / Intel graphics (DirectML); preselected from the installed NVIDIA driver | Chosen by BirdCull when it starts |
+Download **all three** installer files from the [latest release](https://github.com/GabrielWon230446/BirdCull/releases/latest)
+into one folder — `BirdCull-Setup-2.1.exe`, `BirdCull-Setup-2.1-1.bin` and `BirdCull-Setup-2.1-2.bin`, 3.9 GB in all —
+and run `BirdCull-Setup-2.1.exe`. The installer contains everything BirdCull needs and works without an internet
+connection. It asks for its own language, whether to install for all users or only for you, the install location,
+and BirdCull's interface language. The release notes list the SHA-256 of each file.
 
 **Graphics cards.** NVIDIA cards run the models through CUDA, AMD and Intel graphics through DirectML; how much
 faster BirdCull runs depends on the card itself. A small integrated GPU can be slower than the processor, so
 BirdCull times the graphics card against the processor when it starts and uses the faster of the two (Settings
-shows which). On a computer without a dedicated graphics card, choose AMD / Intel graphics in the online
-installer. To force a choice, set the environment variable `BIRDCULL_DEVICE` to `cuda`, `dml` or `cpu`.
+shows which). To force a choice, set the environment variable `BIRDCULL_DEVICE` to `cuda`, `dml` or `cpu`.
 
-Run the installer you downloaded. It asks for its own language, whether to install for all users or only for
-you, the install location, and BirdCull's interface language.
+**Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space. A graphics card that supports DirectX 12
+makes the analysis much faster.
 
-The online installer downloads BirdCull from this GitHub release and PyTorch from download.pytorch.org. Only
-when Windows' region is set to China (Settings → Time & language → Language & region) does it try PyTorch's
-Aliyun mirror first; the display language plays no part. To pick the PyTorch source yourself, start the
-installer with `/MIRROR=pytorch` or `/MIRROR=aliyun`. BirdCull's own files come in pieces of at most 20 MB, so a
-connection that breaks off (common to GitHub from mainland China) only costs one piece. Every download is checked
-against its SHA-256 and tried up to four times on its own; after that, **Retry** carries on from the file that
-failed.
-
-**Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space (about 2.5 GB with AMD / Intel graphics
-through the online installer). A graphics card that supports DirectX 12 makes the analysis much faster.
-
-The installers are not code-signed, so Windows SmartScreen may warn about them: choose **More info → Run anyway**.
+The installer is not code-signed, so Windows SmartScreen may warn about it: choose **More info → Run anyway**.
 
 ## Running from source
 
@@ -183,9 +167,7 @@ For AMD or Intel graphics, install `onnxruntime-directml` and export the models 
 itself.
 
 `python -m pytest` runs the tests. `packaging/BirdCull.spec` (PyInstaller) builds the app folder and
-`packaging/installer.iss` (Inno Setup 6) the offline installer. For the online installer,
-`packaging/build_online.py <app folder> <out> --version <version>` packs the app folder into the release parts
-(PyTorch excluded; the ONNX models get a part of their own, downloaded only with the AMD / Intel choice) and `installer.iss` is compiled with `/DOnline /DPayloadDir=<out>` (needs Inno Setup 6.5 or later).
+`packaging/installer.iss` (Inno Setup 6) the installer.
 
 ## Licence
 
