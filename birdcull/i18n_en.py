@@ -53,6 +53,9 @@ EN = {
     # ---------- workers ----------
     "CPU（没有可用的 NVIDIA 显卡，分析会慢很多）": "CPU (no usable NVIDIA graphics card, analysis is much slower)",
     "GPU：{name}": "GPU: {name}",
+    "GPU（DirectML）：{name}": "GPU (DirectML): {name}",
+    "CPU · 这台电脑的显卡比处理器慢，因此使用处理器": "CPU · this PC's graphics chip is slower than its processor, so the processor is used",
+    "CPU · 未检测到可用的显卡，分析速度会明显降低": "CPU · no usable graphics card found; analysis will be considerably slower",
     "已放回 {n} 个文件": "Put back {n} files",
     "无法检测（{e}）": "Could not detect ({e})",
     "正在分组…": "Grouping…",
@@ -688,6 +691,9 @@ EN = {
     "请先选择拍摄地区，然后再打开。": "Please choose the region first, then open the folder.",
     "请在“开始”页选择文件夹并开始分析。": "Choose a folder on the Start page and analyse it.",
     "读取相机、镜头、曝光参数与对焦点，写入星级": "Reads camera, lens, exposure and AF point; writes ratings",
+    "在 AMD、Intel 等显卡上运行上述模型": "Runs the models above on AMD, Intel and other graphics chips",
+    "Microsoft · ONNX Runtime 为 MIT 许可；DirectML 依微软的再分发条款随程序提供":
+        "Microsoft · ONNX Runtime under MIT; DirectML bundled under Microsoft's redistribution terms",
     "调整": "Adjusted",
     "输入其他名称：鸟种不变，{x}": "Enter any other name: the species stays, {x}",
     "输入名录中的鸟种（中文或英文名）：这些照片{x}": "Enter a species from the list (Chinese or English name): these photos {x}",

@@ -21,7 +21,7 @@ from .review import ReviewPage
 
 APP_NAME = "BirdCull"
 SETTINGS_NAME = APP_NAME  # QSettings key (test and screenshot scripts use their own, the window title stays BirdCull)
-VERSION = "2.0"
+VERSION = "2.1"
 ICON = Path(__file__).with_name("birdcull.ico")
 
 
@@ -801,6 +801,8 @@ class AboutPage(QWidget):
              [b(tr("鸟种名录与地区数据")), tr("按拍摄地区筛选鸟种，显示中英文鸟名"),
               tr("eBird · 康奈尔鸟类学实验室，适用 eBird API 使用条款；国界与省界来自 Natural Earth，属公有领域")],
              [b("ExifTool"), tr("读取相机、镜头、曝光参数与对焦点，写入星级"), tr("Phil Harvey · Artistic License / GPL")],
+             [b("ONNX Runtime · DirectML"), tr("在 AMD、Intel 等显卡上运行上述模型"),
+              tr("Microsoft · ONNX Runtime 为 MIT 许可；DirectML 依微软的再分发条款随程序提供")],
              [b(tr("OPPO Sans 4.0 字体")), tr("界面中文字体"), tr("OPPO 广东移动通信有限公司")],
              [b(tr("Geist 字体")), tr("界面西文与数字字体"), "Vercel"]],
             stretch=[2, 3, 5]))
@@ -953,6 +955,9 @@ def selftest(folder):
         try:
             import torch
             log(f"torch {torch.__version__}, cuda {torch.cuda.is_available()}")
+            from ..models import choose_backend
+            b = choose_backend()
+            log(f"backend {b}" + "".join(f"; {n}" for n in b.notes))
             root = Path(folder)
             source = "raw" if "--raw" in sys.argv else "jpg"
             scan(root, cache_dir(root), log=log, source=source)

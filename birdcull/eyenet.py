@@ -91,6 +91,14 @@ def gaussian(hm, x, y, sigma):
     np.maximum(hm, g, out=hm)
 
 
+def _to_crop(hm, w, h):
+    """Heatmap peaks -> (eye xy, eye conf, beak xy, beak conf) in crop pixels."""
+    sx, sy = w / HM, h / HM
+    ex, ey, ec = peak(hm[0])
+    bx, by, bc = peak(hm[1])
+    return ((ex + 0.5) * sx, (ey + 0.5) * sy), ec, ((bx + 0.5) * sx, (by + 0.5) * sy), bc
+
+
 class EyeLocator:
     """Inference wrapper: crop -> (eye xy, eye conf, beak xy, beak conf) in crop pixels."""
 
@@ -108,8 +116,17 @@ class EyeLocator:
         x = torch.from_numpy(to_input(crop_rgb))[None].to(self.device)
         if self.device.type == "cuda":
             x = x.half()
-        hm = self.net(x)[0].float().cpu().numpy()
-        sx, sy = w / HM, h / HM
-        ex, ey, ec = peak(hm[0])
-        bx, by, bc = peak(hm[1])
-        return ((ex + 0.5) * sx, (ey + 0.5) * sy), ec, ((bx + 0.5) * sx, (by + 0.5) * sy), bc
+        return _to_crop(self.net(x)[0].float().cpu().numpy(), w, h)
+
+
+class OnnxEyeLocator:
+    """The same model exported to ONNX (tools/export_onnx.py), run by ONNX Runtime (DirectML or CPU)."""
+
+    def __init__(self, onnx_path, dml_id=None):
+        from .device import ort_session
+        self.sess = ort_session(onnx_path, dml_id, fixed={"n": 1})  # batch of one: a fixed shape suits DirectML
+        self.inp = self.sess.get_inputs()[0].name
+
+    def locate(self, crop_rgb):
+        h, w = crop_rgb.shape[:2]
+        return _to_crop(self.sess.run(None, {self.inp: to_input(crop_rgb)[None]})[0][0], w, h)

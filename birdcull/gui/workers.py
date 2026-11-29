@@ -97,10 +97,16 @@ class DeviceProbe(QThread):
 
     def run(self):
         try:
-            torch = import_torch()
-            if torch.cuda.is_available():
-                self.done.emit(tr("GPU：{name}", name=torch.cuda.get_device_name(0)))
+            import_torch()
+            from ..models import choose_backend
+            b = choose_backend()  # may time the GPU against the CPU (a second or two)
+            if b.kind == "cuda":
+                self.done.emit(tr("GPU：{name}", name=b.name))
+            elif b.kind == "dml":
+                self.done.emit(tr("GPU（DirectML）：{name}", name=b.name))
+            elif any("ms vs CPU" in n for n in b.notes):
+                self.done.emit(tr("CPU · 这台电脑的显卡比处理器慢，因此使用处理器"))
             else:
-                self.done.emit(tr("CPU · 未检测到可用的 NVIDIA 显卡，分析速度会明显降低"))
+                self.done.emit(tr("CPU · 未检测到可用的显卡，分析速度会明显降低"))
         except Exception as e:
             self.done.emit(tr("无法检测：{e}", e=e))

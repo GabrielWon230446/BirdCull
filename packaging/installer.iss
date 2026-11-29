@@ -16,14 +16,18 @@
 ; Online installer (/DOnline /DPayloadDir=<folder from packaging\build_online.py>): one small Setup.exe that
 ; downloads while installing. BirdCull's own files (about 0.5 GB, zip parts) come from the GitHub release
 ; v<AppVersion>; PyTorch comes from its official wheels, from download.pytorch.org or, when Windows' region is set to China, from the Aliyun
-; mirror first (the other source is tried when one fails). A page asks for NVIDIA GPU (PyTorch GPU wheel, 3.3 GB)
-; or CPU only (CPU wheels of torch and torchvision, 0.2 GB), preselected from the NVIDIA driver (nvcuda.dll).
+; mirror first (the other source is tried when one fails). A page asks for "NVIDIA graphics (CUDA)" (PyTorch GPU
+; wheel, 3.3 GB) or "AMD or Intel graphics (DirectML)" (CPU wheels of torch and torchvision, 0.2 GB, plus the ONNX
+; part of BirdCull, 0.4 GB: BirdCull runs those models through DirectML on AMD / Intel GPUs, integrated ones too, or
+; on the CPU when the GPU is slower), preselected from the NVIDIA driver (nvcuda.dll). The second choice is not
+; called "CPU only": owners of fast AMD cards would read that as "no acceleration for AMD".
+; Each choice shows its whole download; the Ready page splits it into BirdCull, DirectML models and PyTorch.
 ; Every download is checked against its SHA-256; after a failure, Retry goes on from the file that failed.
 ; Options: /TORCH=gpu|cpu  /MIRROR=aliyun|pytorch  /PARTSURL=<base URL of the parts, ending in />.
 
 #define AppName "BirdCull"
 #ifndef AppVersion
-  #define AppVersion "2.0"
+  #define AppVersion "2.1"
 #endif
 #ifndef Dist
   #define Dist "..\..\dist\BirdCull"
@@ -101,13 +105,15 @@ zh.AppLangReady=BirdCull 界面语言：
 #ifdef Online
 en.ComputeTitle=Processing
 en.ComputeDesc=How should BirdCull run its models?
-en.ComputeSub=The models run on PyTorch, downloaded from the official PyTorch site (in mainland China from its Aliyun mirror). BirdCull itself is another %1 from GitHub.
-en.ComputeGpu=NVIDIA graphics card (recommended): PyTorch GPU version, %1 to download
+en.ComputeSub=Both choices use the graphics card: NVIDIA cards through CUDA, AMD and Intel graphics through DirectML. How much faster BirdCull runs depends on the card itself.%n%nOn a computer without a dedicated graphics card, choose the second option: BirdCull compares the integrated graphics with the processor and uses whichever is faster.%n%nBirdCull is downloaded from GitHub; PyTorch, which runs the models, from the official PyTorch site (when Windows' region is set to China, its Aliyun mirror is tried first).
+en.ComputeGpuName=NVIDIA graphics (CUDA acceleration)
+en.ComputeCpuName=AMD or Intel graphics (DirectML acceleration)
+en.ComputeSize=: %1 to download in all
 en.ComputeGpuMissing=(no NVIDIA graphics card found on this computer)
-en.ComputeCpu=Processor only: %1 to download; analysing is much slower
 en.ComputeReady=Processing:
 en.DownloadReady=To download:
 en.DownloadTotal=%1 in all (BirdCull %2, PyTorch %3)
+en.DownloadTotalDml=%1 in all (BirdCull %2, DirectML models %3, PyTorch %4)
 en.DownloadTitle=Downloading
 en.DownloadDesc=Downloading BirdCull and PyTorch. Keep the computer connected to the internet.
 en.DownloadItem=File %1 of %2: %3 (%4)
@@ -115,13 +121,15 @@ en.DownloadFailed=Could not download %1:%n%n%2%nClick Retry to go on from this f
 en.NoSpace=Not enough space on %1 for the downloads: about %2 is needed, %3 is free.
 zh.ComputeTitle=运算方式
 zh.ComputeDesc=BirdCull 用什么运行识别模型？
-zh.ComputeSub=识别模型依靠 PyTorch 运行，将从 PyTorch 官方网站下载（中国大陆优先从阿里云镜像下载）。另需从 GitHub 下载 BirdCull 本体约 %1。
-zh.ComputeGpu=NVIDIA 显卡加速（推荐）：PyTorch 显卡版，下载约 %1
+zh.ComputeSub=两种方式都使用显卡加速：NVIDIA 显卡通过 CUDA，AMD 和 Intel 显卡通过 DirectML。加速效果取决于显卡本身的性能。%n%n没有独立显卡的电脑请选第二项：BirdCull 会比较核显和处理器的速度，自动选用较快的一个。%n%nBirdCull 从 GitHub 下载；运行模型所需的 PyTorch 从 PyTorch 官方网站下载，Windows 地区设为中国时优先使用阿里云镜像。
+zh.ComputeGpuName=NVIDIA 显卡（CUDA 加速）
+zh.ComputeCpuName=AMD / Intel 显卡（DirectML 加速）
+zh.ComputeSize=：共需下载约 %1
 zh.ComputeGpuMissing=（这台电脑上未检测到 NVIDIA 显卡）
-zh.ComputeCpu=仅用 CPU：下载约 %1，分析速度慢很多
 zh.ComputeReady=运算方式：
 zh.DownloadReady=需要下载：
 zh.DownloadTotal=共约 %1（BirdCull %2，PyTorch %3）
+zh.DownloadTotalDml=共约 %1（BirdCull %2，DirectML 模型 %3，PyTorch %4）
 zh.DownloadTitle=正在下载
 zh.DownloadDesc=正在下载 BirdCull 和 PyTorch，请保持网络连接。
 zh.DownloadItem=第 %1 / %2 个文件：%3（%4）
@@ -235,9 +243,16 @@ begin
   end;
 end;
 
+{ 'app': always; 'gpu': PyTorch GPU wheel, NVIDIA choice; 'cpu': PyTorch CPU wheels and 'dml': the ONNX part
+  (DirectML), with the AMD / Intel choice (which also covers computers that end up analysing on the CPU) }
 function Needed(I: Integer): Boolean;
 begin
-  Result := (IKinds[I] = 'app') or ((IKinds[I] = 'gpu') = UseGpu);
+  if IKinds[I] = 'app' then
+    Result := True
+  else if IKinds[I] = 'gpu' then
+    Result := UseGpu
+  else
+    Result := not UseGpu;
 end;
 
 function KindBytes(const Kind: String): Int64;
@@ -267,6 +282,14 @@ begin
     Result := KindBytes('gpu')
   else
     Result := KindBytes('cpu');
+end;
+
+{ BirdCull's own downloads for the chosen setup (the ONNX part only without the NVIDIA choice) }
+function AppBytes: Int64;
+begin
+  Result := KindBytes('app');
+  if not UseGpu then
+    Result := Result + KindBytes('dml');
 end;
 
 function TryDownload(I, K, Total: Integer; var Err: String): Boolean;
@@ -320,7 +343,7 @@ var
   Drive: String;
 begin
   Result := True;
-  Need := KindBytes('app') + TorchBytes + 300000000;
+  Need := AppBytes + TorchBytes + 300000000;
   Drive := ExtractFileDrive(ExpandConstant('{tmp}'));
   if GetSpaceOnDisk64(Drive, Free, Total) and (Free < Need) then begin
     SuppressibleMsgBox(FmtMessage(CustomMessage('NoSpace'), [Drive, SizeText(Need), SizeText(Free)]),
@@ -391,7 +414,7 @@ end;
 
 procedure InitializeWizard;
 var
-  Current, Given: String;
+  Current, Given, Caption: String;
 begin
   LangPage := CreateInputOptionPage(wpSelectDir, CustomMessage('AppLangTitle'), CustomMessage('AppLangDesc'),
     CustomMessage('AppLangSub'), True, False);
@@ -401,13 +424,15 @@ begin
 #ifdef Online
   AddPayloads;
   ComputePage := CreateInputOptionPage(LangPage.ID, CustomMessage('ComputeTitle'), CustomMessage('ComputeDesc'),
-    FmtMessage(CustomMessage('ComputeSub'), [SizeText(KindBytes('app'))]), True, False);
-  if HasNvidia then
-    ComputePage.Add(FmtMessage(CustomMessage('ComputeGpu'), [SizeText(KindBytes('gpu'))]))
-  else
-    ComputePage.Add(FmtMessage(CustomMessage('ComputeGpu'), [SizeText(KindBytes('gpu'))]) + ' '
-      + CustomMessage('ComputeGpuMissing'));
-  ComputePage.Add(FmtMessage(CustomMessage('ComputeCpu'), [SizeText(KindBytes('cpu'))]));
+    CustomMessage('ComputeSub'), True, False);
+  { each choice shows its whole download (BirdCull included), so it matches the total on the Ready page }
+  Caption := CustomMessage('ComputeGpuName')
+    + FmtMessage(CustomMessage('ComputeSize'), [SizeText(KindBytes('app') + KindBytes('gpu'))]);
+  if not HasNvidia then
+    Caption := Caption + ' ' + CustomMessage('ComputeGpuMissing');
+  ComputePage.Add(Caption);
+  ComputePage.Add(CustomMessage('ComputeCpuName')
+    + FmtMessage(CustomMessage('ComputeSize'), [SizeText(KindBytes('app') + KindBytes('dml') + KindBytes('cpu'))]));
   if DefaultGpu then
     ComputePage.SelectedValueIndex := 0
   else
@@ -435,11 +460,16 @@ begin
   Result := MemoDirInfo + NewLine + NewLine + CustomMessage('AppLangReady') + NewLine + Space
     + LangPage.CheckListBox.ItemCaption[LangPage.SelectedValueIndex];
 #ifdef Online
-  Result := Result + NewLine + NewLine + CustomMessage('ComputeReady') + NewLine + Space
-    + ComputePage.CheckListBox.ItemCaption[ComputePage.SelectedValueIndex]
-    + NewLine + NewLine + CustomMessage('DownloadReady') + NewLine + Space
-    + FmtMessage(CustomMessage('DownloadTotal'), [SizeText(KindBytes('app') + TorchBytes),
-      SizeText(KindBytes('app')), SizeText(TorchBytes)]);
+  if UseGpu then
+    Result := Result + NewLine + NewLine + CustomMessage('ComputeReady') + NewLine + Space
+      + CustomMessage('ComputeGpuName') + NewLine + NewLine + CustomMessage('DownloadReady') + NewLine + Space
+      + FmtMessage(CustomMessage('DownloadTotal'), [SizeText(AppBytes + TorchBytes),
+        SizeText(KindBytes('app')), SizeText(TorchBytes)])
+  else
+    Result := Result + NewLine + NewLine + CustomMessage('ComputeReady') + NewLine + Space
+      + CustomMessage('ComputeCpuName') + NewLine + NewLine + CustomMessage('DownloadReady') + NewLine + Space
+      + FmtMessage(CustomMessage('DownloadTotalDml'), [SizeText(AppBytes + TorchBytes),
+        SizeText(KindBytes('app')), SizeText(KindBytes('dml')), SizeText(TorchBytes)]);
 #endif
   if MemoTasksInfo <> '' then
     Result := Result + NewLine + NewLine + MemoTasksInfo;

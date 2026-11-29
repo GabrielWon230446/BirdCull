@@ -9,7 +9,7 @@ Kept birds are sorted into species folders and get star ratings that Lightroom c
 Nothing is ever deleted. Rejected photos are moved to a `_ToDelete` folder for you to check, and every change
 can be undone.
 
-**[Download for Windows](https://github.com/GabrielWon230446/BirdCull/releases/latest)** · English and Simplified Chinese interface · NVIDIA GPU or CPU
+**[Download for Windows](https://github.com/GabrielWon230446/BirdCull/releases/latest)** · English and Simplified Chinese interface · NVIDIA, AMD or Intel graphics, or the processor
 
 ---
 
@@ -120,6 +120,8 @@ The training and evaluation code is in [`eyemodel/`](eyemodel), the evaluation i
 
 - **Species data** — the eBird taxonomy with English and Chinese names, eBird regional checklists, and
   country and province borders from Natural Earth, built by [`tools/build_species_data.py`](tools/build_species_data.py).
+- **ONNX Runtime with DirectML** runs the three models on AMD and Intel graphics (and on NVIDIA cards without
+  CUDA), from ONNX exports made by [`tools/export_onnx.py`](tools/export_onnx.py).
 - **ExifTool** reads AF points and shooting information and writes the star ratings.
 - **LibRaw** (through rawpy) reads RAW previews, with a fallback that extracts the embedded JPEG directly.
 - Sharpness, the in-focus highlight and the scene grouping are BirdCull's own algorithms, without learned weights.
@@ -134,9 +136,15 @@ less; with one, both come to about the same size.
 
 | | Online installer | Offline installer |
 | --- | --- | --- |
-| Download | `BirdCull-Setup-2.0-online.exe` (3 MB) | `BirdCull-Setup-2.0.exe` + `BirdCull-Setup-2.0-1.bin` + `BirdCull-Setup-2.0-2.bin` (3.5 GB), all in one folder |
-| During setup | Downloads BirdCull (0.5 GB) from this release and PyTorch from its official site: **3.8 GB** in all with an NVIDIA graphics card, **0.7 GB** for processor only | Needs no internet connection |
-| Processing | You choose NVIDIA GPU or processor only (preselected from the installed NVIDIA driver) | NVIDIA GPU when there is one, otherwise the processor |
+| Download | `BirdCull-Setup-2.1-online.exe` (3 MB) | `BirdCull-Setup-2.1.exe` + `BirdCull-Setup-2.1-1.bin` + `BirdCull-Setup-2.1-2.bin` (3.9 GB), all in one folder |
+| During setup | Downloads BirdCull from this release and PyTorch from its official site: **3.8 GB** in all for NVIDIA graphics, **1.1 GB** for AMD or Intel graphics | Needs no internet connection |
+| Processing | You choose NVIDIA graphics (CUDA) or AMD / Intel graphics (DirectML); preselected from the installed NVIDIA driver | Chosen by BirdCull when it starts |
+
+**Graphics cards.** NVIDIA cards run the models through CUDA, AMD and Intel graphics through DirectML; how much
+faster BirdCull runs depends on the card itself. A small integrated GPU can be slower than the processor, so
+BirdCull times the graphics card against the processor when it starts and uses the faster of the two (Settings
+shows which). On a computer without a dedicated graphics card, choose AMD / Intel graphics in the online
+installer. To force a choice, set the environment variable `BIRDCULL_DEVICE` to `cuda`, `dml` or `cpu`.
 
 Run the installer you downloaded. It asks for its own language, whether to install for all users or only for
 you, the install location, and BirdCull's interface language.
@@ -147,8 +155,8 @@ Aliyun mirror first; the display language plays no part. To pick the PyTorch sou
 installer with `/MIRROR=pytorch` or `/MIRROR=aliyun`. Every download is checked against its SHA-256, and after
 a failed download **Retry** carries on from the file that failed.
 
-**Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space (much less for a processor-only
-install). An NVIDIA graphics card makes the analysis much faster.
+**Requirements:** 64-bit Windows 10 or 11 and about 6 GB of disk space (about 2.5 GB with AMD / Intel graphics
+through the online installer). A graphics card that supports DirectX 12 makes the analysis much faster.
 
 The installers are not code-signed, so Windows SmartScreen may warn about them: choose **More info → Run anyway**.
 
@@ -168,10 +176,14 @@ python -I tools/build_species_data.py          # species names, regional checkli
 python -m birdcull.gui                         # the desktop app
 ```
 
+For AMD or Intel graphics, install `onnxruntime-directml` and export the models once with
+`python tools/export_onnx.py` (needs the `onnx` package); BirdCull then picks CUDA, DirectML or the processor by
+itself.
+
 `python -m pytest` runs the tests. `packaging/BirdCull.spec` (PyInstaller) builds the app folder and
 `packaging/installer.iss` (Inno Setup 6) the offline installer. For the online installer,
-`packaging/build_online.py <app folder> <out> --version 2.0` packs the app folder into the release parts
-(PyTorch excluded) and `installer.iss` is compiled with `/DOnline /DPayloadDir=<out>` (needs Inno Setup 6.5 or later).
+`packaging/build_online.py <app folder> <out> --version <version>` packs the app folder into the release parts
+(PyTorch excluded; the ONNX models get a part of their own, downloaded only with the AMD / Intel choice) and `installer.iss` is compiled with `/DOnline /DPayloadDir=<out>` (needs Inno Setup 6.5 or later).
 
 ## Licence
 

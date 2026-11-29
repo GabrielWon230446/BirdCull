@@ -6,6 +6,8 @@
   birdtrace_fastvit_ma36_10k.safetensors  BirdTrace species model (CC BY-NC 4.0, optional):
                                           species, and "is anything bird-like in this frame"
 
+On AMD / Intel GPUs (DirectML) the same weights run as ONNX exports from models/onnx/ (onnxrt.py).
+
 Weights are read from BirdCull's own models folder: models/ in a source
 checkout, _internal/models in the packaged app, or a folder given with
 --models / BIRDCULL_MODELS. `python -m birdcull setup` downloads the
@@ -40,22 +42,78 @@ def find_model_dir(explicit=None):
                                f=YOLO_FILE))
 
 
+_CHOSEN = {}
+
+
+def choose_backend(model_dir=None):
+    """The backend the models run on (device.Backend): CUDA, DirectML or the CPU, decided once per models folder.
+
+    DirectML needs the ONNX export of the eye model, and (unless BIRDCULL_DEVICE asks for it) has to
+    run that model clearly faster than the CPU: a small integrated GPU can be the slower of the two."""
+    from .device import Backend, backend
+    d = find_model_dir(model_dir)
+    if d in _CHOSEN:
+        return _CHOSEN[d]
+    b = backend()
+    if b.kind == "dml":
+        from . import onnxrt
+        from .analyze import _EYE_WEIGHTS
+        eye = onnxrt.onnx_for(_EYE_WEIGHTS)
+        forced = (os.environ.get("BIRDCULL_DEVICE") or "").lower().startswith("dml")
+        if eye is None:
+            b = Backend("cpu", notes=b.notes + [f"{b.name}: ONNX models missing or out of date"])
+        elif not forced:
+            try:
+                speed, gpu, cpu = onnxrt.dml_speedup(eye, b.dml_id)
+            except Exception as e:  # driver problems: run on the CPU rather than fail
+                b = Backend("cpu", notes=b.notes + [f"{b.name}: DirectML failed ({e})"])
+            else:
+                if speed < onnxrt.DML_MIN_SPEEDUP:
+                    b = Backend("cpu", notes=b.notes + [
+                        f"{b.name}: {gpu * 1000:.0f} ms vs CPU {cpu * 1000:.0f} ms, the CPU is used"])
+    _CHOSEN[d] = b
+    return b
+
+
 class Models:
     """Holds every model; each one is loaded the first time it is needed."""
 
     def __init__(self, model_dir=None):
-        from .device import best_device
         self.dir = find_model_dir(model_dir)
-        self.device = best_device()
+        self.backend = choose_backend(self.dir)
+        self.device = self.backend.torch_device  # the CPU under DirectML (YOLO's pre/post-processing)
+        self.dml_id = self.backend.dml_id if self.backend.kind == "dml" else None
         self._yolo = None
         self._birdtrace = None
+        self._bt_onnx = None
         self._eye = None
+        self.on_note = None  # core.scan logs a model's fallback as it happens
+
+    def _note(self, text):
+        self.backend.notes.append(text)
+        if self.on_note:
+            self.on_note(text)
+
+    def _onnx(self, source):
+        """The ONNX export of a weights file when running on DirectML, else None."""
+        if self.dml_id is None:
+            return None
+        from .onnxrt import onnx_for
+        return onnx_for(Path(source))
 
     @property
     def yolo(self):
         if self._yolo is None:
-            from ultralytics import YOLO
-            self._yolo = YOLO(str(self.dir / YOLO_FILE))
+            onnx = self._onnx(self.dir / YOLO_FILE)
+            if onnx is not None:
+                from .onnxrt import yolo_dml
+                try:
+                    self._yolo = yolo_dml(onnx, self.dml_id)
+                except Exception as e:  # an Ultralytics version whose ONNX backend changed: PyTorch on the CPU
+                    self._note(f"YOLO on DirectML failed, PyTorch on the CPU instead ({e})")
+            if self._yolo is None:
+                from ultralytics import YOLO
+                self._yolo = YOLO(str(self.dir / YOLO_FILE))
         return self._yolo
 
     @property
@@ -65,8 +123,13 @@ class Models:
             from .analyze import _EYE_WEIGHTS as path
             if not path.exists():
                 raise FileNotFoundError(tr("找不到眼睛模型 {p}", p=path))
-            from .eyenet import EyeLocator
-            self._eye = EyeLocator(str(path), self.device)
+            onnx = self._onnx(path)
+            if onnx is not None:
+                from .eyenet import OnnxEyeLocator
+                self._eye = OnnxEyeLocator(str(onnx), self.dml_id)
+            else:
+                from .eyenet import EyeLocator
+                self._eye = EyeLocator(str(path), self.device)
         return self._eye
 
     @property
@@ -77,6 +140,12 @@ class Models:
             if not path.exists():
                 self._birdtrace = False
                 return None
+            onnx = self._onnx(path)
+            if onnx is not None:
+                from .device import ort_session
+                self._bt_onnx = ort_session(onnx, self.dml_id, fixed={"n": 1})
+                self._birdtrace = True
+                return self._birdtrace
             import timm
             import torch
             from safetensors.torch import load_file
@@ -100,6 +169,10 @@ class Models:
         import torch
         from PIL import Image
         img = np.asarray(Image.fromarray(rgb_square).resize((384, 384), Image.BICUBIC), np.float32) / 255
+        if self._bt_onnx is not None:
+            x = (img - np.array((0.485, 0.456, 0.406), np.float32)) / np.array((0.229, 0.224, 0.225), np.float32)
+            x = np.ascontiguousarray(x.transpose(2, 0, 1)[None], np.float32)
+            return self._bt_onnx.run(None, {self._bt_onnx.get_inputs()[0].name: x})[0][0]
         x = torch.from_numpy(img.transpose(2, 0, 1)[None].copy()).to(self.device)
         with torch.inference_mode():
             return net((x - self._bt_mean) / self._bt_std)[0].float().cpu().numpy()

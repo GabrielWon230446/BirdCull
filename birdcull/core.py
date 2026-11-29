@@ -148,7 +148,11 @@ def scan(root: Path, cache: Path, model_dir=None, recursive=True, log=print, sou
         from .analyze import analyze, iter_decoded
         from .models import Models
         models = Models(model_dir)
-        log(tr("模型目录: {d}  设备: {dev}", d=models.dir, dev=models.device))
+        backend = getattr(models, "backend", None)
+        log(tr("模型目录: {d}  设备: {dev}", d=models.dir, dev=backend or models.device))
+        for note in getattr(backend, "notes", []):
+            log("  " + note)
+        models.on_note = lambda note: log("  " + note)  # a model falling back to the CPU, as it happens
         info = {str(j): (s, rel, prev) for j, _, s, rel, prev in todo}
         t0, done = time.time(), 0
         for jpg, comps, t, rgb, err in iter_decoded([(j, c) for j, c, _, _, _ in todo]):

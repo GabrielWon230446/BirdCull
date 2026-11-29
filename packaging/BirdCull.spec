@@ -6,6 +6,7 @@
 #   models\        YOLO11 segmentation (Ultralytics), BirdTrace species model, BirdCull's eye model
 #   exiftool\      ExifTool for Windows (exiftool.exe + exiftool_files\)
 #   data\species\  species names, eBird region lists and borders (tools\build_species_data.py)
+#   models\onnx\   optional: the same models as ONNX for AMD / Intel GPUs (DirectML, tools\export_onnx.py)
 # `python -m birdcull setup` fills models\ and exiftool\ from the publishers.
 from pathlib import Path
 
@@ -45,6 +46,17 @@ _font_notices = sorted((PKG / "gui" / "fonts").glob("*License*.txt"))
 if _fonts and not _font_notices:
     raise SystemExit("birdcull/gui/fonts: the font's licence notice must be bundled with it (see README.md there)")
 datas += [(str(p), "birdcull/gui/fonts") for p in _fonts + _font_notices]
+# ONNX exports of the same models for AMD / Intel GPUs (DirectML; tools\export_onnx.py). Optional: without
+# them, or without onnxruntime-directml in the build environment, such PCs analyse on the CPU as before.
+_onnx = HERE / "models" / "onnx"
+if (_onnx / "manifest.json").exists():
+    datas += [(str(p), "models/onnx") for p in sorted(_onnx.glob("*.onnx")) + [_onnx / "manifest.json"]]
+try:  # ONNX Runtime's licence and third-party notices (its PyInstaller hook collects only the DLLs)
+    import onnxruntime as _ort
+    datas += [(str(p), "onnxruntime") for p in (Path(_ort.__file__).parent / n for n in ("LICENSE", "ThirdPartyNotices.txt"))
+              if p.exists()]
+except ImportError:
+    pass
 _bt_notice = HERE / "models" / "birdtrace_THIRD_PARTY_NOTICES.txt"
 if _bt_notice.exists():
     datas.append((str(_bt_notice), "models"))

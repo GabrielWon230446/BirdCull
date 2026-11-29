@@ -35,6 +35,14 @@ Components shipped with the program and their licences:
                                              with LibRaw (LGPL-2.1 or CDDL-1.0); PySide6 / Qt
                                              (LGPL-3.0); PySide6-Fluent-Widgets (GPL-3.0, commercial
                                              use needs a separate licence); Ultralytics (AGPL-3.0)
+- ONNX Runtime (onnxruntime-directml) ...... Microsoft, MIT. Runs ONNX copies of the three models on
+                                             AMD, Intel and other DirectX 12 graphics chips. Its
+                                             notices: _internal\onnxruntime\LICENSE and
+                                             _internal\onnxruntime\ThirdPartyNotices.txt
+- DirectML (DirectML.dll) .................. Microsoft, redistributed with ONNX Runtime under the
+                                             Microsoft Software License Terms for Microsoft DirectX
+                                             Machine Learning (DirectML): Windows only, as part of
+                                             this application, not on its own
 
 
 BirdCull：鸟片留删工具
