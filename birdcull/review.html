@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BirdCull 确认</title>
+<style>
+:root{
+  --bg:#f6f6f4; --panel:#ffffff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e2e1dc;
+  --keep:#1f8a4c; --keep-bg:#e3f4ea; --del:#c0392b; --del-bg:#fbe7e4; --skip:#7a7a74;
+  --accent:#2b5fd9; --shadow:0 1px 2px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141414; --panel:#1d1d1d; --ink:#ecebe6; --muted:#9a9993; --line:#2e2e2c;
+    --keep:#3ccf7c; --keep-bg:#163222; --del:#ff6b5b; --del-bg:#3a1c18; --skip:#8d8c86;
+    --accent:#7aa2ff; --shadow:none; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+h1{font-size:16px;margin:0;font-weight:600}
+.sum{color:var(--muted)}
+.ctl{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.ctl input[type=range]{width:110px}
+.ctl output{min-width:34px;color:var(--ink);font-variant-numeric:tabular-nums}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--del);border-color:var(--del);color:#fff;font-weight:600}
+button.primary:disabled{opacity:.45;cursor:default}
+.spacer{flex:1}
+main{padding:12px 16px 80px;max-width:1800px;margin:0 auto}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:0 0 12px;box-shadow:var(--shadow)}
+.ghead{display:flex;gap:12px;align-items:baseline;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--muted)}
+.ghead b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:10px}
+.card{position:relative;border-radius:6px;overflow:hidden;cursor:pointer;outline:3px solid transparent;background:var(--bg)}
+.card img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#000}
+.card.keep{outline-color:var(--keep)}
+.card.delete img{opacity:.38;filter:grayscale(.6)}
+.card.moved img{opacity:.2}
+.badge{position:absolute;top:6px;left:6px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff}
+.keep .badge{background:var(--keep)} .delete .badge{background:var(--del)} .skip .badge{background:var(--skip)}
+.manual{position:absolute;top:6px;right:6px;font-size:11px;background:var(--accent);color:#fff;padding:1px 6px;border-radius:10px}
+.zoom{position:absolute;bottom:34px;right:6px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:10px}
+.meta{padding:4px 7px;font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.meta .warn{color:var(--del)}
+details{margin-top:18px} summary{cursor:pointer;color:var(--muted);padding:6px 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;z-index:20;max-width:90vw}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:30;color:#eee}
+#lb .wrap{position:absolute;inset:0 0 54px 0;overflow:auto;display:flex;align-items:center;justify-content:center}
+#lb .stage{position:relative;display:inline-block;line-height:0}
+#lb img{display:block}
+#lb.full .wrap{display:block} #lb.full img{max-width:none;max-height:none}
+#lbsvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lb.nooverlay #lbsvg, #lb.nooverlay #lbfocus{display:none}
+#lbfocus{position:absolute;top:14px;left:14px;z-index:2;font:700 15px/1.3 sans-serif;padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}
+#lbfocus .good{color:#4ade80} #lbfocus .ok{color:#facc15} #lbfocus .bad{color:#f87171} #lbfocus .na{color:#bbb}
+#lbfocus .legend{font-weight:400;font-size:12px;color:#ccc;display:block}
+#lb .bar{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#111}
+#lb .bar .st{font-weight:700} #lb kbd{background:#333;border-radius:4px;padding:1px 6px;font-size:12px}
+#lbbadge{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:800;padding:4px 22px;border-radius:22px;color:#fff;z-index:2;pointer-events:none;transition:transform .12s}
+#lbbadge.keep{background:var(--keep)} #lbbadge.delete{background:var(--del)} #lbbadge.skip{background:#666}
+#lbbadge.flash{transform:translateX(-50%) scale(1.35)}
+.card:hover{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.hint{color:var(--muted);font-size:12px}
+.hint kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+.empty{color:var(--muted);padding:30px;text-align:center}
+@media (max-width:600px){ .grid{grid-template-columns:repeat(2,1fr)} header{padding:8px 16px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>BirdCull</h1>
+  <span class="sum" id="sum">加载中…</span>
+  <span class="spacer"></span>
+  <label class="ctl">删片方式 <select id="mode"><option value="failures">只删明显失败的</option><option value="top">每组保留前 N%</option></select></label>
+  <label class="ctl" id="keepctl">每组保留 <input type="range" id="keep" min="5" max="60" step="5"><output id="keepv"></output></label>
+  <label class="ctl"><input type="checkbox" id="onlydel" checked> 只看有删除的组</label>
+  <button id="reset" title="清除所有手动改动">清除手动改动</button>
+  <button id="undo">撤销上次应用</button>
+  <button class="primary" id="apply">移动待删</button>
+  <span class="hint">单击照片在留/删之间切换；鼠标指向照片：<kbd>回车</kbd> 留 <kbd>X</kbd> 删 <kbd>空格</kbd> 放大；大图里按 回车/X 后自动跳到下一张。改过的组在刷新前不会被"只看有删除的组"隐藏</span>
+</header>
+<main id="main"></main>
+<div id="lb"><span id="lbbadge"></span><span id="lbfocus"></span><div class="wrap"><div class="stage"><img id="lbimg" alt=""><svg id="lbsvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+  <div class="bar"><span class="st" id="lbst"></span><span id="lbinfo"></span><span class="spacer"></span>
+  <span><kbd>←</kbd><kbd>→</kbd> 切换 <kbd>回车</kbd> 留 <kbd>X</kbd> 删 <kbd>Z</kbd> 100% <kbd>F</kbd> 对焦/眼部标记 <kbd>空格</kbd> 关闭</span></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+let DATA = null, byId = {}, lbList = [], lbIdx = 0, hover = null;
+// Photos changed on this page: their groups stay on screen under the
+// "only groups with deletions" filter, so a group does not vanish the
+// moment its last "删" is switched to "留". Cleared on reload.
+const touched = new Set();
+const REASON = {not_bird:"非鸟", other_subject:"主体是人/动物", unsure:"没认出鸟", no_bird:"没认出鸟", low_conf:"鸟置信度低", error:"读取失败"};
+const NONBIRD = ["not_bird", "other_subject"];
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3500); }
+async function api(path, body){
+  const r = await fetch(path, body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d = await r.json(); load(d); if(d.message) toast(d.message + (d.errors&&d.errors.length?"（"+d.errors.length+" 个错误，见终端）":"")); return d;
+}
+function fmtTime(t){ const d=new Date(t*1000); return d.toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
+function fmtSpan(a, b){ const s = fmtTime(a); if(b - a < 1) return s; const e = new Date(b*1000), d = new Date(a*1000); return s + " – " + (e.toDateString()===d.toDateString() ? e.toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : fmtTime(b)); }
+function label(r){ if(r.moved) return "已移到" + (r.moved===true ? DATA.trash : r.moved); return r.decision==="keep"?"留":r.decision==="delete"?"删":(REASON[r.status]||"跳过"); }
+
+// The detector only knows COCO's animals (a deer comes back as "bear" or
+// "cow"), so name the kind, not the species.
+function subjectLabel(s){ return (s==="人" || s==="无鸟画面") ? s : "动物"; }
+function focusTag(r){
+  if(!r.focus || !r.focus_where) return "";
+  const t = {head:"焦:头", bird:"焦:身", box:"焦:框内", outside:"焦:鸟外"}[r.focus_where];
+  const bad = r.focus_where==="box" || r.focus_where==="outside" || !r.focus.ok;
+  return `<span class="${bad ? "warn" : ""}" title="相机对焦点位置${r.focus.ok ? "" : "（相机判定未合焦）"}">${t}</span>`;
+}
+function headReliable(r){ return r.eye_ok !== undefined ? r.eye_ok : (r.eye_vis||0) >= (r.eye_min||0.3); }
+function headSharp(r){ return headReliable(r) && r.eye_sharp!==undefined ? r.eye_sharp : null; }
+function sharpSpans(r){
+  const h = headSharp(r);
+  const head = h!==null
+    ? `<span title="头部锐度：眼睛所在的头部圈里最清楚那部分的细节（找到眼睛时占锐度的 70%）">头 ${Math.round(h)}</span>`
+    : `<span title="没找到眼睛，头部位置不可靠，不参与排名">头 ?</span>`;
+  const bird = r.bird_sharp!==undefined ? `<span title="鸟身锐度：整只鸟上最清楚那部分的细节（找到眼睛时占 30%，没找到时占全部）">身 ${Math.round(r.bird_sharp)}</span>` : "";
+  return head + bird;
+}
+function exposureTags(r){
+  return `${(r.over||0)>=0.05?'<span class="warn" title="主体上高光溢出的像素比例">过曝 '+Math.round(r.over*100)+'%</span>':''}${(r.under||0)>=0.15?'<span class="warn" title="主体上死黑的像素比例">欠曝 '+Math.round(r.under*100)+'%</span>':''}`;
+}
+function card(r, list){
+  const el = document.createElement("div");
+  el.className = "card " + r.decision + (r.moved?" moved":"");
+  const meta = r.status==="bird"
+    ? `${sharpSpans(r)}<span title="眼睛可见度：眼睛模型认为眼睛露出来的把握（不是清晰度）">眼 ${(r.eye_vis*100|0)}%</span>${r.edge?'<span class="warn" title="鸟贴着画面边缘">贴边</span>':''}${focusTag(r)}${exposureTags(r)}<span title="组内排名">#${r.rank}</span>`
+    : r.status==="subject"
+    ? `<span>${subjectLabel(r.subject)}</span><span title="主体锐度：整个主体上最清楚那部分的细节（人和动物只看这一项，不找眼睛和头）">主体 ${Math.round(r.bird_sharp)}</span>${r.edge?'<span class="warn" title="主体贴着画面边缘">贴边</span>':''}${exposureTags(r)}<span title="组内排名">#${r.rank}</span>`
+    : `<span>${REASON[r.status]||""}${r.subject?"："+subjectLabel(r.subject):""}</span>`;
+  el.innerHTML = `<img loading="lazy" src="/thumb/${r.id}.jpg" alt=""><span class="badge">${label(r)}</span>${r.decision!==r.auto&&!r.moved?'<span class="manual">手动</span>':''}<span class="zoom">放大</span><div class="meta">${meta}</div>`;
+  el.title = r.path + (r.why && r.decision==="delete" ? "\n删除原因：" + r.why : "");
+  el.onclick = e => {
+    if(e.target.classList.contains("zoom")){ openLb(list, list.indexOf(r)); return; }
+    toggle(r);
+  };
+  el.ondblclick = () => openLb(list, list.indexOf(r));
+  el.onmouseenter = () => { hover = {id: r.id, list: list.map(m=>m.id)}; };
+  el.onmouseleave = () => { if(hover && hover.id===r.id) hover = null; };
+  return el;
+}
+// Returns false when the photo cannot be changed (not scored / already moved).
+function toggle(r, to){
+  if(r.decision==="skip"||r.moved) return false;
+  const next = to || (r.decision==="keep"?"delete":"keep");
+  if(next===r.decision) return true;
+  touched.add(r.id);
+  api("/api/decision", next===r.auto ? {clear:[r.id]} : {set:{[r.id]:next}});
+  return true;
+}
+function load(d){
+  DATA = d; byId = {}; d.records.forEach(r=>byId[r.id]=r);
+  const p = d.params;
+  $("#mode").value = p.cull_mode || "failures"; $("#keepctl").style.display = $("#mode").value==="top" ? "" : "none";
+  $("#keep").value = Math.round(p.keep_ratio*100); $("#keepv").value = Math.round(p.keep_ratio*100)+"%";
+  $("#sum").textContent = d.summary;
+  const parts = [];
+  if(d.counts.delete || d.counts.subj_delete) parts.push(`待删 → ${d.trash}`);
+  if(d.pending_nonbird) parts.push(`人和动物、非鸟 → ${d.nonbird_dir}`);
+  $("#apply").textContent = d.pending ? `移动：${parts.join("，")}（${d.pending} 个文件）` : "没有待移动的文件";
+  $("#apply").disabled = !d.pending;
+  render();
+  if($("#lb").style.display==="block"){ lbList = lbList.map(r=>byId[r.id]).filter(Boolean); showLb(); }
+}
+function render(){
+  const main = $("#main"); main.innerHTML = "";
+  const only = $("#onlydel").checked; let shown = 0;
+  for(const g of DATA.groups){
+    const ms = g.members.map(id=>byId[id]).sort((a,b)=>a.rank-b.rank);
+    const nd = ms.filter(m=>m.decision==="delete").length;
+    if(only && nd===0 && !ms.some(m=>touched.has(m.id))) continue;
+    shown++;
+    const box = document.createElement("section"); box.className="group";
+    const nk = ms.length - nd;
+    const kindTag = g.kind && g.kind!=="bird" ? `<span>${g.kind}（只比主体锐度，保留的移到 ${DATA.nonbird_dir}）</span>` : "";
+    box.innerHTML = `<div class="ghead"><b>第 ${g.id+1} 组</b>${kindTag}<span>${ms.length} 张 · 留 ${nk} · 删 ${nd}</span><span>${fmtSpan(g.start, g.end)}</span>${only && nd===0 ? '<span>（已没有待删照片，刷新后不再显示）</span>' : ''}</div>`;
+    const grid = document.createElement("div"); grid.className="grid";
+    ms.forEach(m=>grid.appendChild(card(m, ms)));
+    box.appendChild(grid); main.appendChild(box);
+  }
+  if(!shown) main.insertAdjacentHTML("beforeend", `<div class="empty">${only?"没有需要删除的组。取消勾选“只看有删除的组”可查看全部。":"没有鸟片。"}</div>`);
+  const skipped = DATA.records.filter(r=>r.decision==="skip").sort((a,b)=>a.time-b.time);
+  const nonbird = skipped.filter(r=>NONBIRD.includes(r.status)), unsure = skipped.filter(r=>!NONBIRD.includes(r.status));
+  section(nonbird, `没有主体的画面：${nonbird.length} 张，不评分，移动时放进 ${DATA.nonbird_dir}（风景、植物等；人和动物的照片在上面分组比较）`);
+  section(unsure, `拿不准：${unsure.length} 张，不评分，留在原处（可能是没被认出来的鸟）`);
+}
+function section(list, title){
+  if(!list.length) return;
+  const det = document.createElement("details");
+  det.innerHTML = `<summary>${title}</summary>`;
+  const grid = document.createElement("div"); grid.className="grid";
+  list.forEach(m=>grid.appendChild(card(m, list)));
+  det.appendChild(grid); $("#main").appendChild(det);
+}
+function openLb(list, i){ lbList=list; lbIdx=i; $("#lb").style.display="block"; $("#lb").classList.remove("full"); showLb(); }
+function showLb(){
+  const r = lbList[lbIdx]; if(!r) return;
+  fitImage(r);
+  $("#lbimg").src = "/photo/"+r.id;
+  drawOverlay(r);
+  $("#lbst").textContent = label(r);
+  $("#lbst").style.color = r.decision==="keep"?"var(--keep)":r.decision==="delete"?"var(--del)":"#aaa";
+  setBadge(label(r), r.moved ? "skip" : r.decision);
+  $("#lbinfo").textContent = `${lbIdx+1}/${lbList.length}  ${r.path}` + (r.status==="bird"?`  头部锐度 ${headSharp(r)!==null?Math.round(headSharp(r)):"?（没找到眼睛）"}  鸟身锐度 ${r.bird_sharp!==undefined?Math.round(r.bird_sharp):"-"}  眼可见度 ${(r.eye_vis*100|0)}%  组内第 ${r.rank}`
+    : r.status==="subject"?`  ${subjectLabel(r.subject)}  主体锐度 ${Math.round(r.bird_sharp)}  组内第 ${r.rank}`:"");
+}
+const WHERE = {
+  head:    ["good", "对焦在头部"],
+  bird:    ["ok",   "对焦在鸟身"],
+  box:     ["bad",  "对焦在鸟框内、不在鸟身上"],
+  outside: ["bad",  "对焦在鸟外"],
+};
+function focusLabel(r){
+  if(r.status!=="bird" || !r.focus) return "";
+  const [cls, txt] = WHERE[r.focus_where] || ["na", "对焦点"];
+  return `<span class="${cls}">${txt}</span>` + (r.focus.ok ? "" : ' <span class="bad">· 相机判定未合焦</span>');
+}
+function drawOverlay(r){
+  const svg = $("#lbsvg"), w = r.w, h = r.h, NS = "http://www.w3.org/2000/svg";
+  svg.innerHTML = "";
+  const fl = $("#lbfocus");
+  if(r.status!=="bird" || !w){ fl.style.display="none"; return; }
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.setAttribute("preserveAspectRatio", "none");
+  const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); e.setAttribute("vector-effect", "non-scaling-stroke"); svg.appendChild(e); return e; };
+  if(r.poly) add("polygon", {points: r.poly.map(([x,y]) => `${x*w},${y*h}`).join(" "), fill: "rgba(60,200,90,.22)", stroke: "rgba(60,220,90,.9)", "stroke-width": 1.5});
+  else if(r.bbox) add("rect", {x: r.bbox[0]*w, y: r.bbox[1]*h, width: (r.bbox[2]-r.bbox[0])*w, height: (r.bbox[3]-r.bbox[1])*h, fill: "none", stroke: "rgba(60,220,90,.9)", "stroke-width": 1.5});
+  // eye circle only when an eye was actually found; a guessed circle would mislead
+  const eye = r.head && headReliable(r);
+  if(eye){
+    const cx = r.head[0]*w, cy = r.head[1]*h, rad = r.head[2]*w;
+    add("circle", {cx, cy, r: rad, fill: "none", stroke: "#3b82f6", "stroke-width": 2.5});
+    add("circle", {cx, cy, r: Math.max(w*0.002, 3), fill: "#3b82f6", stroke: "none"});
+  }
+  if(r.focus){
+    const fx = r.focus.x*w, fy = r.focus.y*h, a = w*0.025, col = r.focus.ok ? "#ef4444" : "#f59e0b";
+    add("line", {x1: fx-a, y1: fy, x2: fx+a, y2: fy, stroke: col, "stroke-width": 3});
+    add("line", {x1: fx, y1: fy-a, x2: fx, y2: fy+a, stroke: col, "stroke-width": 3});
+    add("circle", {cx: fx, cy: fy, r: a*0.45, fill: "none", stroke: col, "stroke-width": 2});
+  }
+  // the corner label only appears when the camera recorded a focus point
+  if(!r.focus){ fl.style.display = "none"; return; }
+  const legend = `<span class="legend">红十字 相机对焦点${eye ? " · 蓝圈 眼部" : ""} · 绿色 鸟身 · F 隐藏</span>`;
+  fl.innerHTML = focusLabel(r) + legend;
+  fl.style.display = "block";
+}
+try{ if(localStorage.getItem("birdcull.overlay")==="off") document.getElementById("lb").classList.add("nooverlay"); }catch(_){}
+// Fit mode: size the image to the free area exactly (CSS 100vw would also
+// count the page scrollbar and push a horizontal scrollbar in).
+function fitImage(r){
+  const img = $("#lbimg");
+  if($("#lb").classList.contains("full") || !r || !r.w){ img.style.width = img.style.height = ""; return; }
+  const wrap = $("#lb .wrap"), s = Math.min(wrap.clientWidth / r.w, wrap.clientHeight / r.h);
+  img.style.width = Math.floor(r.w * s) + "px"; img.style.height = Math.floor(r.h * s) + "px";
+}
+window.addEventListener("resize", () => { if($("#lb").style.display==="block") fitImage(lbList[lbIdx]); });
+function centerOnBird(){
+  // 100% view: aim at the eye when one was found, else the camera's AF point, else the bird's centre
+  const r = lbList[lbIdx], w = $("#lb .wrap"), img = $("#lbimg");
+  if(!r.bbox) return;
+  let fx = (r.bbox[0]+r.bbox[2])/2, fy = (r.bbox[1]+r.bbox[3])/2;
+  if(r.head && headReliable(r)){ fx = r.head[0]; fy = r.head[1]; }
+  else if(r.focus){ fx = r.focus.x; fy = r.focus.y; }
+  const cx = fx*img.naturalWidth, cy = fy*img.naturalHeight;
+  w.scrollLeft = cx - w.clientWidth/2; w.scrollTop = cy - w.clientHeight/2;
+}
+$("#lbimg").onload = () => { if($("#lb").classList.contains("full")) centerOnBird(); };
+function setBadge(text, cls, flash){
+  const b = $("#lbbadge"); b.textContent = text; b.className = cls + (flash ? " flash" : "");
+  if(flash) setTimeout(()=>b.classList.remove("flash"), 150);
+}
+// Physical key, so it also works with a Chinese input method switched on.
+function keyOf(e){
+  const byCode = {KeyK:"k", KeyX:"x", KeyZ:"z", KeyF:"f", Space:"space", Enter:"enter", Escape:"escape", ArrowLeft:"arrowleft", ArrowRight:"arrowright"};
+  return byCode[e.code] || (e.key || "").toLowerCase();
+}
+function markInLightbox(to){
+  const r = lbList[lbIdx];
+  if(!toggle(r, to)){ toast("这张不参与评分，不能设为留/删"); return; }
+  setBadge(to==="keep" ? "留" : "删", to, true);
+  // brief pause so the change is visible, then move on to the next photo
+  setTimeout(()=>{ if(lbIdx < lbList.length-1){ lbIdx++; showLb(); } else toast("已是本组最后一张"); }, 250);
+}
+document.addEventListener("keydown", e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = keyOf(e);
+  if($("#lb").style.display==="block"){
+    if(k==="space" || k==="escape") $("#lb").style.display="none";
+    else if(k==="arrowright"){ lbIdx=Math.min(lbList.length-1,lbIdx+1); showLb(); }
+    else if(k==="arrowleft"){ lbIdx=Math.max(0,lbIdx-1); showLb(); }
+    else if(k==="enter") markInLightbox("keep");
+    else if(k==="x") markInLightbox("delete");
+    else if(k==="z"){ $("#lb").classList.toggle("full"); fitImage(lbList[lbIdx]); if($("#lb").classList.contains("full")) centerOnBird(); }
+    else if(k==="f"){ const off = $("#lb").classList.toggle("nooverlay"); try{ localStorage.setItem("birdcull.overlay", off ? "off" : "on"); }catch(_){} }
+    else return;
+    e.preventDefault(); return;
+  }
+  // grid: act on the photo under the mouse
+  if(!hover || e.target.matches("input, textarea, select")) return;
+  const r = byId[hover.id]; if(!r) return;
+  if(k==="enter" || k==="x"){
+    const to = k==="x" ? "delete" : "keep";
+    if(!toggle(r, to)) toast("这张不参与评分，不能设为留/删");
+    else toast(`${r.path.split("/").pop()} → ${to==="keep"?"留":"删"}`);
+  } else if(k==="space"){
+    const list = hover.list.map(id=>byId[id]).filter(Boolean);
+    openLb(list, list.indexOf(r));
+  } else return;
+  e.preventDefault();
+});
+$("#lb .wrap").onclick = e => { if(e.target.id!=="lbimg") $("#lb").style.display="none"; };
+$("#keep").oninput = e => $("#keepv").value = e.target.value+"%";
+const pushParams = () => api("/api/params", {cull_mode:$("#mode").value, keep_ratio:+$("#keep").value/100});
+$("#keep").onchange = pushParams; $("#mode").onchange = pushParams;
+$("#onlydel").onchange = render;
+$("#reset").onclick = () => confirm("清除所有手动改动，恢复自动判定？") && api("/api/reset", {});
+$("#undo").onclick = () => api("/api/undo", {});
+$("#apply").onclick = () => {
+  if(confirm(`移动 ${DATA.pending} 个文件（JPG 及同名 RAW/XMP）：\n待删照片 ${DATA.pending_delete} 个文件 → ${DATA.trash}\n保留的人和动物照片、没有主体的画面 ${DATA.pending_nonbird} 个文件 → ${DATA.nonbird_dir}\n可以用“撤销上次应用”还原。`)) api("/api/apply", {});
+};
+fetch("/api/data").then(r=>r.json()).then(load);
+</script>
+</body>
+</html>

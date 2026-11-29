@@ -1,0 +1,2984 @@
+[
+ {
+  "a": "../cub/CUB_200_2011/images/009.Brewer_Blackbird/Brewer_Blackbird_0096_2634.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0782/ec4ff15720ac4d3c96d65c41644d7cb9.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9994,
+  "dropped": "../cub/CUB_200_2011/images/009.Brewer_Blackbird/Brewer_Blackbird_0096_2634.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/009.Brewer_Blackbird/Brewer_Blackbird_0078_2659.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0989/9f63e71c06164a798b128cee54964a8f.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/009.Brewer_Blackbird/Brewer_Blackbird_0078_2659.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/010.Red_winged_Blackbird/Red_Winged_Blackbird_0078_5372.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0780/830d24f80fbf44e9b5cd317316489a3c.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9992,
+  "dropped": "../cub/CUB_200_2011/images/010.Red_winged_Blackbird/Red_Winged_Blackbird_0078_5372.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/011.Rusty_Blackbird/Rusty_Blackbird_0019_6704.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0911/eee3f1e37335486da3c3a408a26cff89.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/011.Rusty_Blackbird/Rusty_Blackbird_0019_6704.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/011.Rusty_Blackbird/Rusty_Blackbird_0102_6590.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0911/5d93b051dbee4e379c7ba74b4df8fefa.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9923,
+  "dropped": "../cub/CUB_200_2011/images/011.Rusty_Blackbird/Rusty_Blackbird_0102_6590.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/012.Yellow_headed_Blackbird/Yellow_Headed_Blackbird_0056_8455.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0781/7659c9897c374233a6e866fe8ae7dbdb.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/012.Yellow_headed_Blackbird/Yellow_Headed_Blackbird_0056_8455.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/013.Bobolink/Bobolink_0019_10552.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0779/0e392649e8ff414cbefd46f1ac643485.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9991,
+  "dropped": "../cub/CUB_200_2011/images/013.Bobolink/Bobolink_0019_10552.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/014.Indigo_Bunting/Indigo_Bunting_0075_12835.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0777/10e76d9c4cdf4459b2ecb6aa609b8af8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/014.Indigo_Bunting/Indigo_Bunting_0075_12835.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/015.Lazuli_Bunting/Lazuli_Bunting_0092_14656.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0776/63b3f356b7014046b2765b8f75252d81.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": "../cub/CUB_200_2011/images/015.Lazuli_Bunting/Lazuli_Bunting_0092_14656.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/015.Lazuli_Bunting/Lazuli_Bunting_0066_14914.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0776/fabccac359bd423a8c9890a270f965ad.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9984,
+  "dropped": "../cub/CUB_200_2011/images/015.Lazuli_Bunting/Lazuli_Bunting_0066_14914.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/015.Lazuli_Bunting/Lazuli_Bunting_0031_15018.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0776/d4ef15e6175c4527bff835aed72cd914.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/015.Lazuli_Bunting/Lazuli_Bunting_0031_15018.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0005_21828.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0886/97a0885e5d764143a7cafd349ee77756.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0005_21828.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0062_21673.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0886/dcae3d865cbd4f69b3c25e682145e5b8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0062_21673.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0094_21693.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0886/8709bfc57cef462abbe4fed26ad5f87d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0094_21693.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0075_21715.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0886/aef00ed5e28847bfb31e512d7e762ea2.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0075_21715.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0033_21873.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0886/aa9a71ae4afb4ec1b44ddae377b357a3.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0033_21873.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/021.Eastern_Towhee/Eastern_Towhee_0014_22367.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0889/16505e62659b4e7fb5082e0fa665fad3.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9994,
+  "dropped": "../cub/CUB_200_2011/images/021.Eastern_Towhee/Eastern_Towhee_0014_22367.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/023.Brandt_Cormorant/Brandt_Cormorant_0001_23398.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0474/7990cb577f0942c884f380ea2abf9b44.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/023.Brandt_Cormorant/Brandt_Cormorant_0001_23398.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/023.Brandt_Cormorant/Brandt_Cormorant_0042_23151.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0474/f2213ddddcb745e3a202d7127400245e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/023.Brandt_Cormorant/Brandt_Cormorant_0042_23151.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0046_23588.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0476/b3f24558db3e4cebbf0b528857f6319a.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.997,
+  "dropped": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0046_23588.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0088_23855.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0476/2bbf7ac8f4a441359fa4b14de1c6f156.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0088_23855.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0042_23522.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0476/32f90fbe87fb47e9a9a25d7144e23762.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0042_23522.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0003_23695.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0476/c5ec595449ea4edfbe16f5f2bcdd1319.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0003_23695.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0001_23538.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0476/23d29a75f56648b08f64f83c1d354702.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/025.Pelagic_Cormorant/Pelagic_Cormorant_0001_23538.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0052_796216.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0915/fa2a7b9e280040558f6fc71356170dd5.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0052_796216.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0082_24175.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0915/4846ae670ac847be945e84dcefe1cdf0.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.998,
+  "dropped": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0082_24175.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0019_796242.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0915/a87264d0128a48f4b31fa3341f9f1bf3.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0019_796242.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0009_24033.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0915/4e41edd3d2ad465db98bf19f8052dd74.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0009_24033.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0023_24058.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0915/efbdcff641e94264898faadb981b7a06.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9971,
+  "dropped": "../cub/CUB_200_2011/images/026.Bronzed_Cowbird/Bronzed_Cowbird_0023_24058.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0063_24724.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0827/e4dbdaf6a3c745ae9c4c4644d627e68a.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0063_24724.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0032_24800.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0827/95f6a7db55f14af7b71fe81287d330b2.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0032_24800.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0064_24840.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0827/7b6471b16e034ecbb193502f57601ab5.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0064_24840.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0058_24933.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0827/b7980390cee84441b0894790f6ddf3e1.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9992,
+  "dropped": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0058_24933.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0059_25010.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0827/e9d0233ae9574274a91fae9b02fad62c.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/028.Brown_Creeper/Brown_Creeper_0059_25010.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0025_25893.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0800/b87c63dfaad7455788623672c5bd1d27.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0025_25893.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0085_25919.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0800/5e44b9dc44a442acb13407138b708adc.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0085_25919.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0053_26067.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0800/7d47409fa1794cb7bb476df787c0d8e0.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9992,
+  "dropped": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0053_26067.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0037_26071.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0800/154e97649d2a420da2f07c61b823f1e0.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0037_26071.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0056_25851.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0800/319d247a0b0f45ff8d2296ae27a58806.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/030.Fish_Crow/Fish_Crow_0056_25851.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/031.Black_billed_Cuckoo/Black_Billed_Cuckoo_0045_26194.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0534/4d1fb850156544fca06316eddb15a47b.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/031.Black_billed_Cuckoo/Black_Billed_Cuckoo_0045_26194.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0060_26686.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0533/301a550d059c46788e01240ca494bee1.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0060_26686.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0043_26492.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0533/0cf1e4d0a99f440f9efa65b4eca37b43.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0043_26492.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0098_26501.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0533/43618ca37da04a969c74c9984e407cfd.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0098_26501.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0019_26803.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0533/38a5e9a3aa974969aba3cd74fb717049.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9928,
+  "dropped": "../cub/CUB_200_2011/images/033.Yellow_billed_Cuckoo/Yellow_Billed_Cuckoo_0019_26803.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0051_26988.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0917/9bc5f8a1c08d4f11b59a54d9bb71d0e1.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0051_26988.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0038_797309.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0917/48eea97a00944b69a2c7df9d4638aa10.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0038_797309.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0012_27062.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0917/c72f90f6e3674959baa37e32448f71f1.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0012_27062.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0037_27088.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0917/36efe7b720dd46f09a63a58ac7510b75.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/034.Gray_crowned_Rosy_Finch/Gray_Crowned_Rosy_Finch_0037_27088.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/035.Purple_Finch/Purple_Finch_0110_27750.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0788/2de234dfd7864cbbba1a40dae03db6b8.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9971,
+  "dropped": "../cub/CUB_200_2011/images/035.Purple_Finch/Purple_Finch_0110_27750.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/039.Least_Flycatcher/Least_Flycatcher_0097_30122.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0925/70874bf2fa6f4a27aba0edbfb1cb1964.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/039.Least_Flycatcher/Least_Flycatcher_0097_30122.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/039.Least_Flycatcher/Least_Flycatcher_0087_30123.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0925/a9dfc7023077478580ac8a32b94dd4e3.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/039.Least_Flycatcher/Least_Flycatcher_0087_30123.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/041.Scissor_tailed_Flycatcher/Scissor_Tailed_Flycatcher_0008_41670.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0936/1d402d028aa944d9b8facb11afd8e7f6.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9984,
+  "dropped": "../cub/CUB_200_2011/images/041.Scissor_tailed_Flycatcher/Scissor_Tailed_Flycatcher_0008_41670.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/041.Scissor_tailed_Flycatcher/Scissor_Tailed_Flycatcher_0005_41727.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0936/db5937c79236409dbb095557cb6cad41.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9981,
+  "dropped": "../cub/CUB_200_2011/images/041.Scissor_tailed_Flycatcher/Scissor_Tailed_Flycatcher_0005_41727.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/047.American_Goldfinch/American_Goldfinch_0001_32306.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0794/ffb950c5060f4e5b845c5e620f98bd2d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/047.American_Goldfinch/American_Goldfinch_0001_32306.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/047.American_Goldfinch/American_Goldfinch_0108_32974.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0794/581c68e46fba43598eeceac4e98589c0.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/047.American_Goldfinch/American_Goldfinch_0108_32974.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/047.American_Goldfinch/American_Goldfinch_0037_32071.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/1001/7facdfb6fd1f4bc093c44b6edc7307f8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/047.American_Goldfinch/American_Goldfinch_0037_32071.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/049.Boat_tailed_Grackle/Boat_Tailed_Grackle_0099_33455.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0913/3c54ac72fcd34111b48813bc6313edec.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9971,
+  "dropped": "../cub/CUB_200_2011/images/049.Boat_tailed_Grackle/Boat_Tailed_Grackle_0099_33455.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/050.Eared_Grebe/Eared_Grebe_0007_34236.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../voc2010/VOCdevkit/VOC2010/JPEGImages/2009_005198.jpg",
+  "b_src": [
+   "pascal_part",
+   "train"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/050.Eared_Grebe/Eared_Grebe_0007_34236.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/051.Horned_Grebe/Horned_Grebe_0077_34587.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0643/be750db595084b02910c4ccc0ee2de3c.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/051.Horned_Grebe/Horned_Grebe_0077_34587.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/054.Blue_Grosbeak/Blue_Grosbeak_0097_37067.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0775/4329ad30149747d6885f1f6819b85544.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/054.Blue_Grosbeak/Blue_Grosbeak_0097_37067.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/055.Evening_Grosbeak/Evening_Grosbeak_0017_37379.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0795/4275b9180f074e09bf91a2cd49972d82.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9983,
+  "dropped": "../cub/CUB_200_2011/images/055.Evening_Grosbeak/Evening_Grosbeak_0017_37379.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/055.Evening_Grosbeak/Evening_Grosbeak_0016_37613.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0795/c194d1d72d5d4652aee3a8f366bc2a65.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/055.Evening_Grosbeak/Evening_Grosbeak_0016_37613.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/055.Evening_Grosbeak/Evening_Grosbeak_0076_37818.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0795/bb3016077d1d472b8416b8fa2d361cd6.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/055.Evening_Grosbeak/Evening_Grosbeak_0076_37818.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/056.Pine_Grosbeak/Pine_Grosbeak_0077_38929.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0787/4d3122bd2ad2427c9e4069c2ed403700.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/056.Pine_Grosbeak/Pine_Grosbeak_0077_38929.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/056.Pine_Grosbeak/Pine_Grosbeak_0006_38421.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0787/b3f72333faa14af88b18105eddac1a5a.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/056.Pine_Grosbeak/Pine_Grosbeak_0006_38421.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/056.Pine_Grosbeak/Pine_Grosbeak_0059_38581.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0994/db5d38d1f14f49f0a1e012ba474d0af5.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/056.Pine_Grosbeak/Pine_Grosbeak_0059_38581.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/057.Rose_breasted_Grosbeak/Rose_Breasted_Grosbeak_0075_39795.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0773/f3fb4c433bf94b6d8c66e8cb57cbfc7f.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/057.Rose_breasted_Grosbeak/Rose_Breasted_Grosbeak_0075_39795.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0023_39829.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0600/167936bcef9848c0ae950986af6e100d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9989,
+  "dropped": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0023_39829.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0041_39807.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0393/04c97b06b7c14f9eafd43643cf0c8769.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0041_39807.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0052_40137.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0393/1e94a235961e4fc09bf4c3719cd1ca0d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0052_40137.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0087_39897.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0393/c205d99d90e54f46b6c73bf9a4e12725.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9981,
+  "dropped": "../cub/CUB_200_2011/images/058.Pigeon_Guillemot/Pigeon_Guillemot_0087_39897.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/062.Herring_Gull/Herring_Gull_0087_47841.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0400/9c478348725944aeb9437419ddcaed31.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9984,
+  "dropped": "../cub/CUB_200_2011/images/062.Herring_Gull/Herring_Gull_0087_47841.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/062.Herring_Gull/Herring_Gull_0143_46461.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0400/0d26ed294b1341dc87caa1dcb650cb5f.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/062.Herring_Gull/Herring_Gull_0143_46461.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/062.Herring_Gull/Herring_Gull_0102_48078.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0400/ade28accf1ab4a35acc72f22f1154d28.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9983,
+  "dropped": "../cub/CUB_200_2011/images/062.Herring_Gull/Herring_Gull_0102_48078.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/066.Western_Gull/Western_Gull_0013_54794.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0398/1e9347cfe2c44f17a04d40612b2e5fe5.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9981,
+  "dropped": "../cub/CUB_200_2011/images/066.Western_Gull/Western_Gull_0013_54794.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/066.Western_Gull/Western_Gull_0078_53595.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0398/263f7fb84c034f859d903c63fbf00c14.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9948,
+  "dropped": "../cub/CUB_200_2011/images/066.Western_Gull/Western_Gull_0078_53595.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/066.Western_Gull/Western_Gull_0030_54083.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0398/8c323ae4be3d49658402ca00e75e7a20.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9983,
+  "dropped": "../cub/CUB_200_2011/images/066.Western_Gull/Western_Gull_0030_54083.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/067.Anna_Hummingbird/Anna_Hummingbird_0027_55873.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0674/c9970ea435d742f7a6f1138dd4227d33.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/067.Anna_Hummingbird/Anna_Hummingbird_0027_55873.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/067.Anna_Hummingbird/Anna_Hummingbird_0113_56296.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0375/0b5a4b4c33554ea08fa8e3bb5ba182dd.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/067.Anna_Hummingbird/Anna_Hummingbird_0113_56296.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/068.Ruby_throated_Hummingbird/Ruby_Throated_Hummingbird_0042_57431.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0373/44a1167097024f07952695f297f4e8d7.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9814,
+  "dropped": "../cub/CUB_200_2011/images/068.Ruby_throated_Hummingbird/Ruby_Throated_Hummingbird_0042_57431.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/074.Florida_Jay/Florida_Jay_0061_65097.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0951/3dd6a4ff32b54a2e9a35667d2a546662.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/074.Florida_Jay/Florida_Jay_0061_65097.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/076.Dark_eyed_Junco/Dark_Eyed_Junco_0081_67223.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0746/6535d4772dc443cb9ec6685da7c5fc16.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9972,
+  "dropped": "../cub/CUB_200_2011/images/076.Dark_eyed_Junco/Dark_Eyed_Junco_0081_67223.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/076.Dark_eyed_Junco/Dark_Eyed_Junco_0114_67964.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0746/6c83500d49064e1b86b21bea4351e069.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/076.Dark_eyed_Junco/Dark_Eyed_Junco_0114_67964.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/086.Pacific_Loon/Pacific_Loon_0067_75423.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0342/cd11e4bbceeb4f0daa5b55cec52929a8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9983,
+  "dropped": "../cub/CUB_200_2011/images/086.Pacific_Loon/Pacific_Loon_0067_75423.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/086.Pacific_Loon/Pacific_Loon_0046_75439.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0641/973164342df54e2b8b74286dbc619c2d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9989,
+  "dropped": "../cub/CUB_200_2011/images/086.Pacific_Loon/Pacific_Loon_0046_75439.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/089.Hooded_Merganser/Hooded_Merganser_0007_79157.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0335/81073ffbcff7479ea185bdf9e4ae9de4.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/089.Hooded_Merganser/Hooded_Merganser_0007_79157.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/089.Hooded_Merganser/Hooded_Merganser_0032_79032.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0335/18682f53711b4b0387e02502a5658ab1.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/089.Hooded_Merganser/Hooded_Merganser_0032_79032.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/090.Red_breasted_Merganser/Red_Breasted_Merganser_0081_79396.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0337/a176da43939b457abc7fb9bcf1169233.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9981,
+  "dropped": "../cub/CUB_200_2011/images/090.Red_breasted_Merganser/Red_Breasted_Merganser_0081_79396.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/090.Red_breasted_Merganser/Red_Breasted_Merganser_0051_79474.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0635/619b58e42e49475d83057433bcd6a961.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9968,
+  "dropped": "../cub/CUB_200_2011/images/090.Red_breasted_Merganser/Red_Breasted_Merganser_0051_79474.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/092.Nighthawk/Nighthawk_0003_82827.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0545/cc709ec5a8db4501a673528629ed7deb.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9973,
+  "dropped": "../cub/CUB_200_2011/images/092.Nighthawk/Nighthawk_0003_82827.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/096.Hooded_Oriole/Hooded_Oriole_0056_89966.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0991/6572ad76952042088ecb86461777b9cd.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/096.Hooded_Oriole/Hooded_Oriole_0056_89966.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/096.Hooded_Oriole/Hooded_Oriole_0029_90485.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0784/47469d82e2aa464a83338cd063874ed6.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9994,
+  "dropped": "../cub/CUB_200_2011/images/096.Hooded_Oriole/Hooded_Oriole_0029_90485.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/096.Hooded_Oriole/Hooded_Oriole_0087_90037.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0991/40dbb7e8698b4786b7ad24c61a01d597.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/096.Hooded_Oriole/Hooded_Oriole_0087_90037.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0077_91651.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0751/f4834bb150e74bf79718479a7a414ab3.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0077_91651.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0048_91393.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0751/06d12d38df7148b0be13648849b68dcd.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0048_91393.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0041_91258.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0751/e5cf033935ff4d8985aa0450681f5e31.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0041_91258.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0095_91345.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0751/392fbed4938e4bff8f8c2d6882f5078f.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0095_91345.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0046_91646.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0751/309fac1d4f1f4fd6924160a16c40fc9d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/097.Orchard_Oriole/Orchard_Oriole_0046_91646.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/099.Ovenbird/Ovenbird_0059_92470.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0860/335a2261cd4e435781201ed5ddd34c3a.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9947,
+  "dropped": "../cub/CUB_200_2011/images/099.Ovenbird/Ovenbird_0059_92470.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/102.Western_Wood_Pewee/Western_Wood_Pewee_0074_98282.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0923/9934f62736704440ada128507ffc5921.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/102.Western_Wood_Pewee/Western_Wood_Pewee_0074_98282.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/102.Western_Wood_Pewee/Western_Wood_Pewee_0054_97982.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0923/3e15fb50e8ab484aaf33e8709e4851dd.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/102.Western_Wood_Pewee/Western_Wood_Pewee_0054_97982.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/102.Western_Wood_Pewee/Western_Wood_Pewee_0001_98045.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0923/47a38a2927ae48bb9dd10b68769a48a8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9986,
+  "dropped": "../cub/CUB_200_2011/images/102.Western_Wood_Pewee/Western_Wood_Pewee_0001_98045.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/104.American_Pipit/American_Pipit_0039_99841.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0857/e810fddad58d47358ab6c350b5d37a14.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/104.American_Pipit/American_Pipit_0039_99841.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/104.American_Pipit/American_Pipit_0024_99813.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0857/454724bbd805418e972426df25a88933.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/104.American_Pipit/American_Pipit_0024_99813.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/104.American_Pipit/American_Pipit_0046_100240.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0857/405befdb83a74e61b1db6cbc070f6bde.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9962,
+  "dropped": "../cub/CUB_200_2011/images/104.American_Pipit/American_Pipit_0046_100240.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/107.Common_Raven/Common_Raven_0043_101901.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0802/08357774c05c4560b2fbb09e1f74a510.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/107.Common_Raven/Common_Raven_0043_101901.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/110.Geococcyx/Geococcyx_0106_104216.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0535/e200b28904a44395919b4a81d54b62fd.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/110.Geococcyx/Geococcyx_0106_104216.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0060_107391.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0896/3d1a47e8edf74782815a59a1eb2c98e4.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0060_107391.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0076_107393.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0896/3ea9eda271b040af92d051e5e10fef8d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9994,
+  "dropped": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0076_107393.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0014_107435.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0896/784819120ddd4d2cba3405fb150a634b.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9893,
+  "dropped": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0014_107435.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0005_107443.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0896/c537f7e9799243c4a9c126d7948329ee.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/115.Brewer_Sparrow/Brewer_Sparrow_0005_107443.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/119.Field_Sparrow/Field_Sparrow_0025_113683.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0897/da40fe17adbe453db92839b242ea481a.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/119.Field_Sparrow/Field_Sparrow_0025_113683.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/119.Field_Sparrow/Field_Sparrow_0067_113448.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0897/3958e20907c34bafb50148ff211ca112.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/119.Field_Sparrow/Field_Sparrow_0067_113448.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/119.Field_Sparrow/Field_Sparrow_0051_114107.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0897/51c8b16879b44cd1b5f9e27a4a3055c8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9985,
+  "dropped": "../cub/CUB_200_2011/images/119.Field_Sparrow/Field_Sparrow_0051_114107.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/120.Fox_Sparrow/Fox_Sparrow_0114_114481.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/1006/8f97a68d4a2d45cbaa1c06d079ed3446.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/120.Fox_Sparrow/Fox_Sparrow_0114_114481.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/122.Harris_Sparrow/Harris_Sparrow_0006_116364.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0972/925a0fbc021442199583bb802c5ca245.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/122.Harris_Sparrow/Harris_Sparrow_0006_116364.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/122.Harris_Sparrow/Harris_Sparrow_0033_116380.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0972/ad798db6b61c48069898ac769a7e2df4.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9986,
+  "dropped": "../cub/CUB_200_2011/images/122.Harris_Sparrow/Harris_Sparrow_0033_116380.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0119_117270.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0903/647ce3118c71479a8361961db1457139.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0119_117270.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0036_117280.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0903/f0ce9e56c0424a03b0e8ce0e4b157696.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0036_117280.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0046_117405.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0903/e2e55a9e03974dc08adf4a54cfefe1fe.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0046_117405.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0045_117547.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0903/4e5ed6b8491648919a52355dafce6d41.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9965,
+  "dropped": "../cub/CUB_200_2011/images/125.Lincoln_Sparrow/Lincoln_Sparrow_0045_117547.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/127.Savannah_Sparrow/Savannah_Sparrow_0051_118574.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0900/c9b64a1a43fa4c5bb888f13c3c00e26e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/127.Savannah_Sparrow/Savannah_Sparrow_0051_118574.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/130.Tree_Sparrow/Tree_Sparrow_0100_122945.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0894/fe92757c177746ca8fc93cf779cb428b.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9924,
+  "dropped": "../cub/CUB_200_2011/images/130.Tree_Sparrow/Tree_Sparrow_0100_122945.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/130.Tree_Sparrow/Tree_Sparrow_0011_122964.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0894/14b7b18325524739bfd9325a8046a73b.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9935,
+  "dropped": "../cub/CUB_200_2011/images/130.Tree_Sparrow/Tree_Sparrow_0011_122964.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/130.Tree_Sparrow/Tree_Sparrow_0108_124754.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0894/0aff47fe476a4dd48436c76fdbf375ce.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9994,
+  "dropped": "../cub/CUB_200_2011/images/130.Tree_Sparrow/Tree_Sparrow_0108_124754.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0052_125444.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0898/d4eeb20917ac45d2a2dbf658909f9e10.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9976,
+  "dropped": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0052_125444.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0086_125776.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0898/6b4cab0f62c4497987375f90232b6c9e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9986,
+  "dropped": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0086_125776.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0080_125606.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0898/4711b2c1a49c4f78b308b585453d0ff3.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0080_125606.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0066_125619.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0898/224c157256b94f16a9e46f3bc9c114bd.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0066_125619.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0003_125427.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0898/a3337a88bf344a1dac780cb82d3e44e4.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9969,
+  "dropped": "../cub/CUB_200_2011/images/131.Vesper_Sparrow/Vesper_Sparrow_0003_125427.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0034_129054.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0764/f94cc4053f6b45dcb15658b2e359859d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9984,
+  "dropped": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0034_129054.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0098_129089.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0764/17b088f830534140b544d15654cc79ef.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9991,
+  "dropped": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0098_129089.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0059_128964.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0764/c643e165df19459f8c2b8357bf432a17.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0059_128964.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0123_129009.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0764/d0bef2e0e16b4c829451c1d16265eb67.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/133.White_throated_Sparrow/White_Throated_Sparrow_0123_129009.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0013_129563.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0807/cc5b128c9a7844898fbb90de87da13dd.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0013_129563.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0049_129611.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0807/c9eefb72806a46eba55d60abe589ef66.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9983,
+  "dropped": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0049_129611.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0034_129496.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0807/1cd03f283b7847d8bb0a97f442ebd58e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9989,
+  "dropped": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0034_129496.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0025_129521.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0807/c7098eedfa7c413182eadb6cbf2ddc09.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9982,
+  "dropped": "../cub/CUB_200_2011/images/135.Bank_Swallow/Bank_Swallow_0025_129521.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/137.Cliff_Swallow/Cliff_Swallow_0066_133206.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0808/1af7772671074865b4cb453d6540d729.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/137.Cliff_Swallow/Cliff_Swallow_0066_133206.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/137.Cliff_Swallow/Cliff_Swallow_0092_132971.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0808/36466b9165314ecbabe0cf114cb180f9.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9983,
+  "dropped": "../cub/CUB_200_2011/images/137.Cliff_Swallow/Cliff_Swallow_0092_132971.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/138.Tree_Swallow/Tree_Swallow_0064_136322.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0804/508f27d7fea042148f9e20774d6498e4.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9986,
+  "dropped": "../cub/CUB_200_2011/images/138.Tree_Swallow/Tree_Swallow_0064_136322.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/139.Scarlet_Tanager/Scarlet_Tanager_0090_137703.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0770/f151662fb7c04def856f71348d97db3f.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/139.Scarlet_Tanager/Scarlet_Tanager_0090_137703.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/140.Summer_Tanager/Summer_Tanager_0127_139297.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0750/b46e7b06990a48758e97d8bdec21b659.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9986,
+  "dropped": "../cub/CUB_200_2011/images/140.Summer_Tanager/Summer_Tanager_0127_139297.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/140.Summer_Tanager/Summer_Tanager_0025_139320.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0750/44a0911448be47d1b6496da17761b609.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9991,
+  "dropped": "../cub/CUB_200_2011/images/140.Summer_Tanager/Summer_Tanager_0025_139320.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/143.Caspian_Tern/Caspian_Tern_0108_145278.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0448/3c0b5f2143324b35b39848cd357e459a.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.998,
+  "dropped": "../cub/CUB_200_2011/images/143.Caspian_Tern/Caspian_Tern_0108_145278.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/144.Common_Tern/Common_Tern_0062_147947.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0450/cc21586313394313a6448c16c3d0cddf.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/144.Common_Tern/Common_Tern_0062_147947.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/148.Green_tailed_Towhee/Green_Tailed_Towhee_0046_154967.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0887/74edd28fcab042f592166636e331c8e2.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/148.Green_tailed_Towhee/Green_Tailed_Towhee_0046_154967.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/148.Green_tailed_Towhee/Green_Tailed_Towhee_0070_154844.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0887/0a983153ecf34ec3af0f836fd8d4530a.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9962,
+  "dropped": "../cub/CUB_200_2011/images/148.Green_tailed_Towhee/Green_Tailed_Towhee_0070_154844.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/149.Brown_Thrasher/Brown_Thrasher_0093_155309.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0853/1251de1c07cd40dab53915f8d2e97706.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9975,
+  "dropped": "../cub/CUB_200_2011/images/149.Brown_Thrasher/Brown_Thrasher_0093_155309.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/149.Brown_Thrasher/Brown_Thrasher_0024_155363.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0853/456a60984d1b428aba6441c1c1188381.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/149.Brown_Thrasher/Brown_Thrasher_0024_155363.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/152.Blue_headed_Vireo/Blue_Headed_Vireo_0072_155987.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0944/13346d4dbcca4db882d711967b2e5789.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9991,
+  "dropped": "../cub/CUB_200_2011/images/152.Blue_headed_Vireo/Blue_Headed_Vireo_0072_155987.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/152.Blue_headed_Vireo/Blue_Headed_Vireo_0111_156258.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0944/2601f0cce78a46b08cf42a46694b12fc.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": "../cub/CUB_200_2011/images/152.Blue_headed_Vireo/Blue_Headed_Vireo_0111_156258.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/155.Warbling_Vireo/Warbling_Vireo_0054_158321.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0946/0b3ea89ef68c4dd5adcef296441a0afb.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9986,
+  "dropped": "../cub/CUB_200_2011/images/155.Warbling_Vireo/Warbling_Vireo_0054_158321.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/155.Warbling_Vireo/Warbling_Vireo_0077_158427.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0946/768e0fd83d0e4e209e8ef7243cf30dee.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/155.Warbling_Vireo/Warbling_Vireo_0077_158427.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/155.Warbling_Vireo/Warbling_Vireo_0076_158500.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0946/a378ba95ccd74dbb8b5020ef5e0ed374.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9992,
+  "dropped": "../cub/CUB_200_2011/images/155.Warbling_Vireo/Warbling_Vireo_0076_158500.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/156.White_eyed_Vireo/White_Eyed_Vireo_0090_158958.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0939/9dfa968f5044430a8de7656c2e31a6b3.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 1.0,
+  "dropped": "../cub/CUB_200_2011/images/156.White_eyed_Vireo/White_Eyed_Vireo_0090_158958.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/157.Yellow_throated_Vireo/Yellow_Throated_Vireo_0055_159532.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0941/06d5e5a211b4491cb522eff6348ff656.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/157.Yellow_throated_Vireo/Yellow_Throated_Vireo_0055_159532.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/158.Bay_breasted_Warbler/Bay_Breasted_Warbler_0026_159744.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0966/db567fdf8315424f8cb3f151d26aa73d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/158.Bay_breasted_Warbler/Bay_Breasted_Warbler_0026_159744.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/158.Bay_breasted_Warbler/Bay_Breasted_Warbler_0034_159861.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0759/21b046ccf2a34864a896cbe890d973fe.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9989,
+  "dropped": "../cub/CUB_200_2011/images/158.Bay_breasted_Warbler/Bay_Breasted_Warbler_0034_159861.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/158.Bay_breasted_Warbler/Bay_Breasted_Warbler_0087_797122.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0759/3ddecca41803456398980a15b87ca9eb.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/158.Bay_breasted_Warbler/Bay_Breasted_Warbler_0087_797122.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/159.Black_and_white_Warbler/Black_And_White_Warbler_0128_160803.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0864/efcfbb1b819744c9b72340d6c608dd3c.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/159.Black_and_white_Warbler/Black_And_White_Warbler_0128_160803.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/159.Black_and_white_Warbler/Black_And_White_Warbler_0035_160102.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0864/0f7045e5808445db9bf982968d293930.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9982,
+  "dropped": "../cub/CUB_200_2011/images/159.Black_and_white_Warbler/Black_And_White_Warbler_0035_160102.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/160.Black_throated_Blue_Warbler/Black_Throated_Blue_Warbler_0001_161189.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0762/6929ad7ba3644f0a80becf86935db9b8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/160.Black_throated_Blue_Warbler/Black_Throated_Blue_Warbler_0001_161189.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0041_161802.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0863/8c6eb8185c1f471e9b4a73f7b4879d04.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0041_161802.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0005_162095.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0863/c1bc3ba934c842a9bd67491cb04e0807.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9982,
+  "dropped": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0005_162095.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0018_161871.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0863/6adf4895ef694ed68931dd7a8965e13c.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9982,
+  "dropped": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0018_161871.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0053_161896.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0863/67633b412e6748399139668cd3d09d77.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9994,
+  "dropped": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0053_161896.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0035_161741.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0863/04c927ef313049aebc33ad587b1e3d1c.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/161.Blue_winged_Warbler/Blue_Winged_Warbler_0035_161741.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/162.Canada_Warbler/Canada_Warbler_0121_162310.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0884/592da15b09e446b581e7bab08a1c33e9.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/162.Canada_Warbler/Canada_Warbler_0121_162310.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/163.Cape_May_Warbler/Cape_May_Warbler_0107_162941.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0872/57b3179dd2b34b7d88b2885b787cc37d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/163.Cape_May_Warbler/Cape_May_Warbler_0107_162941.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/165.Chestnut_sided_Warbler/Chestnut_Sided_Warbler_0110_164023.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0760/d4bcf0dadd954526b630e8748671e480.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9989,
+  "dropped": "../cub/CUB_200_2011/images/165.Chestnut_sided_Warbler/Chestnut_Sided_Warbler_0110_164023.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/167.Hooded_Warbler/Hooded_Warbler_0068_164872.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0871/44cd6fe8c3c5480ab534cf6174d8fa98.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/167.Hooded_Warbler/Hooded_Warbler_0068_164872.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/167.Hooded_Warbler/Hooded_Warbler_0041_164807.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0871/ccd68538f72140bc95c5d15331b119e5.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/167.Hooded_Warbler/Hooded_Warbler_0041_164807.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/169.Magnolia_Warbler/Magnolia_Warbler_0046_166150.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0758/6232b32289a64bb69b172e2cdd965051.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9977,
+  "dropped": "../cub/CUB_200_2011/images/169.Magnolia_Warbler/Magnolia_Warbler_0046_166150.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/170.Mourning_Warbler/Mourning_Warbler_0056_166476.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0870/09de7325085243b286e013b2359abd29.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9985,
+  "dropped": "../cub/CUB_200_2011/images/170.Mourning_Warbler/Mourning_Warbler_0056_166476.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0103_166963.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0798/cfd3b98f59a54d6d8bc7eecb0e715128.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9977,
+  "dropped": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0103_166963.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0009_166752.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0747/15bbb81e0aaf4389a3600de5690bc5cf.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9976,
+  "dropped": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0009_166752.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0083_166738.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0747/97eef5bc95e94cbb982e964b78a94d1e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0083_166738.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0014_166831.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/1009/4f894d8e108840a3b793a6609ea5b516.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9983,
+  "dropped": "../cub/CUB_200_2011/images/171.Myrtle_Warbler/Myrtle_Warbler_0014_166831.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/172.Nashville_Warbler/Nashville_Warbler_0129_167053.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0868/f6d12f6e6c06481b920d17253bb1b8ec.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/172.Nashville_Warbler/Nashville_Warbler_0129_167053.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/172.Nashville_Warbler/Nashville_Warbler_0035_167283.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0868/6a28c3b03d76498a9fb7ddafc665eca8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/172.Nashville_Warbler/Nashville_Warbler_0035_167283.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0080_167960.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0867/9f80da856cda4e859ab48a2599fd301c.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0080_167960.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0016_168082.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0867/69f4ff211a274c9b89f6026d345b4bf3.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0016_168082.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0011_167615.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0867/6e19c858b60645b2a4c6910a73f1d82c.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9995,
+  "dropped": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0011_167615.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0034_168185.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0867/99f61c4642cf42d39c36316f11485661.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/173.Orange_crowned_Warbler/Orange_Crowned_Warbler_0034_168185.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/176.Prairie_Warbler/Prairie_Warbler_0080_172724.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0879/41804d6ce18948e492fbee89582ac7b2.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9978,
+  "dropped": "../cub/CUB_200_2011/images/176.Prairie_Warbler/Prairie_Warbler_0080_172724.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/176.Prairie_Warbler/Prairie_Warbler_0109_172909.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0879/2cdad35942fc4857a52a5599b960f181.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/176.Prairie_Warbler/Prairie_Warbler_0109_172909.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/177.Prothonotary_Warbler/Prothonotary_Warbler_0018_174196.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0865/79ae77aca41a4eaa845e8da22891494e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/177.Prothonotary_Warbler/Prothonotary_Warbler_0018_174196.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/177.Prothonotary_Warbler/Prothonotary_Warbler_0021_173816.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0865/cea321f28dbb45f89709d490bcf134d7.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9988,
+  "dropped": "../cub/CUB_200_2011/images/177.Prothonotary_Warbler/Prothonotary_Warbler_0021_173816.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/177.Prothonotary_Warbler/Prothonotary_Warbler_0059_173434.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0865/0561263757ca42b8b160652e1a85c00e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/177.Prothonotary_Warbler/Prothonotary_Warbler_0059_173434.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0089_174764.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0866/26f3c7a8e0fc4c1d9f0fd55a06dad696.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0089_174764.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0042_175092.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0866/ea664f1180914c439cea383b9f7737f8.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9996,
+  "dropped": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0042_175092.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0007_174796.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0866/327ef144270546b6928d6ddd7da61fde.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9999,
+  "dropped": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0007_174796.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0022_174799.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0866/53d15db054b1466eba4c8fe705b880d9.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9955,
+  "dropped": "../cub/CUB_200_2011/images/179.Tennessee_Warbler/Tennessee_Warbler_0022_174799.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0007_175618.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0885/266e70d3e1be4239b9841e012d8f449d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9985,
+  "dropped": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0007_175618.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0056_175269.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0885/62bd11a870594cc2b06d4700688b313f.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9993,
+  "dropped": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0056_175269.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0107_175320.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0885/42703ddaff7e4e73a6f90ae7e470c27e.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9977,
+  "dropped": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0107_175320.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0012_175328.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0885/3b414ef2f9a14e19b6c452ec34de4c7a.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/180.Wilson_Warbler/Wilson_Warbler_0012_175328.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/182.Yellow_Warbler/Yellow_Warbler_0040_176954.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0875/5a1e51000d944fecbbe9ca9894d2cf8e.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9994,
+  "dropped": "../cub/CUB_200_2011/images/182.Yellow_Warbler/Yellow_Warbler_0040_176954.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0084_177239.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0862/dc6931618ca44207a77916227720807e.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9998,
+  "dropped": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0084_177239.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0057_177291.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0862/0686c07bc5d24fa4b96f88cfd70a97d4.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0057_177291.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0047_177304.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0862/24cdc752c2e54a1786a66f2045d8553b.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9977,
+  "dropped": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0047_177304.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0108_177059.jpg",
+  "a_src": [
+   "cub",
+   "test"
+  ],
+  "b": "../nabirds/nabirds/images/0862/90bf96d0859746fcbe88946308b14cec.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.996,
+  "dropped": "../cub/CUB_200_2011/images/183.Northern_Waterthrush/Northern_Waterthrush_0108_177059.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/184.Louisiana_Waterthrush/Louisiana_Waterthrush_0004_177455.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0861/f408ce861f7d47a695c7b353457bb115.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9987,
+  "dropped": "../cub/CUB_200_2011/images/184.Louisiana_Waterthrush/Louisiana_Waterthrush_0004_177455.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/184.Louisiana_Waterthrush/Louisiana_Waterthrush_0015_177515.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0861/ef90e6af49ce4f23b0b82eec4c62acb4.jpg",
+  "b_src": [
+   "nabirds",
+   "test"
+  ],
+  "corr": 0.9902,
+  "dropped": "../cub/CUB_200_2011/images/184.Louisiana_Waterthrush/Louisiana_Waterthrush_0015_177515.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/191.Red_headed_Woodpecker/Red_Headed_Woodpecker_0094_183401.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0381/a8d319ff46fe48c1b3ae176a5c0788df.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9997,
+  "dropped": "../cub/CUB_200_2011/images/191.Red_headed_Woodpecker/Red_Headed_Woodpecker_0094_183401.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/194.Cactus_Wren/Cactus_Wren_0042_185514.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0828/a7fc4f2a89004a87af46d80ea7a2e8ae.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9977,
+  "dropped": "../cub/CUB_200_2011/images/194.Cactus_Wren/Cactus_Wren_0042_185514.jpg"
+ },
+ {
+  "a": "../cub/CUB_200_2011/images/199.Winter_Wren/Winter_Wren_0077_190366.jpg",
+  "a_src": [
+   "cub",
+   "train"
+  ],
+  "b": "../nabirds/nabirds/images/0834/23c76f2ecfbb4ff1849fafecf6f8b82d.jpg",
+  "b_src": [
+   "nabirds",
+   "train"
+  ],
+  "corr": 0.9907,
+  "dropped": "../cub/CUB_200_2011/images/199.Winter_Wren/Winter_Wren_0077_190366.jpg"
+ },
+ {
+  "a": "../nabirds/nabirds/images/0513/5458c0bfe57e42e1a569047d2996827a.jpg",
+  "a_src": [
+   "nabirds",
+   "test"
+  ],
+  "b": "../ningxia/2020-2021年宁夏野生鸟类细粒度研究图像数据集/images/072.Numenius_phaeopus/Numenius_phaeopus_0052_591518.jpg",
+  "b_src": [
+   "ningxia",
+   "train"
+  ],
+  "corr": 0.9915,
+  "dropped": "../ningxia/2020-2021年宁夏野生鸟类细粒度研究图像数据集/images/072.Numenius_phaeopus/Numenius_phaeopus_0052_591518.jpg"
+ },
+ {
+  "a": "../nabirds/nabirds/images/0637/6648b7571131432fb39ea9d54a269d61.jpg",
+  "a_src": [
+   "nabirds",
+   "train"
+  ],
+  "b": "../voc2010/VOCdevkit/VOC2010/JPEGImages/2010_000023.jpg",
+  "b_src": [
+   "pascal_part",
+   "train"
+  ],
+  "corr": 0.9978,
+  "dropped": null
+ },
+ {
+  "a": "../nabirds/nabirds/images/0513/92b6cb0fdd304335a62c48363cf6e39c.jpg",
+  "a_src": [
+   "nabirds",
+   "train"
+  ],
+  "b": "../ningxia/2020-2021年宁夏野生鸟类细粒度研究图像数据集/images/072.Numenius_phaeopus/Numenius_phaeopus_0052_591518.jpg",
+  "b_src": [
+   "ningxia",
+   "train"
+  ],
+  "corr": 0.9916,
+  "dropped": null
+ },
+ {
+  "a": "../nabirds/nabirds/images/0447/ad477dd7a4a94e20a87984f5adac0a91.jpg",
+  "a_src": [
+   "nabirds",
+   "train"
+  ],
+  "b": "../voc2010/VOCdevkit/VOC2010/JPEGImages/2008_008314.jpg",
+  "b_src": [
+   "pascal_part",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": null
+ },
+ {
+  "a": "../nabirds/nabirds/images/0449/b442cdcf470845a58624fa6b748b51d6.jpg",
+  "a_src": [
+   "nabirds",
+   "test"
+  ],
+  "b": "../ningxia/2020-2021年宁夏野生鸟类细粒度研究图像数据集/images/094.Chlidonias_niger/Chlidonias_niger_0043_75919.jpg",
+  "b_src": [
+   "ningxia",
+   "train"
+  ],
+  "corr": 0.999,
+  "dropped": "../ningxia/2020-2021年宁夏野生鸟类细粒度研究图像数据集/images/094.Chlidonias_niger/Chlidonias_niger_0043_75919.jpg"
+ }
+]

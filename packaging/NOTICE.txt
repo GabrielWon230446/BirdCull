@@ -1,0 +1,60 @@
+BirdCull: keep/delete culling for bird photos
+=============================================
+
+BirdCull is released under AGPL-3.0 (it uses Ultralytics YOLO11, which is AGPL-3.0). Anyone who
+distributes this program must also provide its complete source code, including changes. Because the
+species model and the eye model's training data are licensed for non-commercial use only, the program
+as a whole is for non-commercial use only.
+
+BirdCull was inspired by SuperPicky. It contains no SuperPicky code and none of its model files.
+
+Components shipped with the program and their licences:
+
+- BirdCull code ............................ AGPL-3.0 (LICENSE)
+- YOLO11 segmentation, yolo11l-seg.pt ...... Ultralytics, AGPL-3.0
+- BirdTrace species model .................. warden123, CC BY-NC 4.0 (non-commercial). FastViT
+  (birdtrace_fastvit_ma36_10k.safetensors)   architecture by Apple; upstream notices in
+                                             models/birdtrace_THIRD_PARTY_NOTICES.txt
+- Species data (data/species) .............. built by tools/build_species_data.py from the BirdTrace
+                                             class list, the eBird/Clements taxonomy and eBird
+                                             regional checklists (eBird, Cornell Lab of Ornithology;
+                                             eBird API terms of use apply). About 130 BirdTrace class
+                                             names were matched to eBird through iNaturalist's taxon
+                                             search. Country and province borders and Chinese region
+                                             names from Natural Earth v5.1.2 (public domain).
+- BirdCull eye model, eye_locator.pth ...... (v3) trained for BirdCull from torchvision's
+                                             ImageNet ResNet50 weights (BSD) on CUB-200-2011
+                                             (Caltech, non-commercial research and education),
+                                             NABirds (Cornell Lab of Ornithology, non-commercial
+                                             use only), the Ningxia wild bird fine-grained image
+                                             dataset (2020-2021) and PASCAL-Part. It contains no
+                                             SuperPicky weights.
+- ExifTool ................................. Phil Harvey, same terms as Perl (Artistic License or GPL)
+- Python libraries ......................... PyTorch, torchvision, NumPy, SciPy (BSD); OpenCV, timm,
+                                             safetensors (Apache-2.0); Pillow (MIT-CMU); rawpy (MIT)
+                                             with LibRaw (LGPL-2.1 or CDDL-1.0); PySide6 / Qt
+                                             (LGPL-3.0); PySide6-Fluent-Widgets (GPL-3.0, commercial
+                                             use needs a separate licence); Ultralytics (AGPL-3.0)
+
+
+BirdCull：鸟片留删工具
+======================
+
+BirdCull 以 AGPL-3.0 发布（它使用的 Ultralytics YOLO11 是 AGPL-3.0），分发本程序时必须同时提供完整源代码
+（含修改）。鸟种模型和眼睛模型训练数据只允许非商业使用，所以整个程序仅供非商业使用。
+
+BirdCull 受 SuperPicky 启发，不含 SuperPicky 的代码和模型文件。各组件的许可见上方英文列表。眼睛模型（v3）由
+BirdCull 以 ImageNet 预训练的 ResNet-50 为起点自行训练，不含 SuperPicky 的任何权重。
+
+界面字体 / UI font
+- BirdCull 的界面使用 OPPO Sans 4.0 字体，Copyright 2024 Guangdong OPPO Mobile Telecommunications Corp., Ltd.，
+  依 OPPO Sans Fonts License Agreement 随程序提供，未作任何修改；协议全文见 _internal\birdcull\gui\fonts\
+  OPPO Sans 4.0 License Notice.txt。字体不得单独分发或出售。官方页面：
+  https://open.oppomobile.com/documentation/page/info?id=13223
+- The interface uses the OPPO Sans 4.0 font, Copyright 2024 Guangdong OPPO Mobile Telecommunications Corp., Ltd.,
+  bundled unmodified under the OPPO Sans Fonts License Agreement (full text in
+  _internal\birdcull\gui\fonts\OPPO Sans 4.0 License Notice.txt). The font may not be redistributed or sold on its own.
+- 西文与数字使用 Geist 字体（Copyright 2026 The Geist Project Authors，https://github.com/vercel/geist-font），
+  依 SIL Open Font License 1.1 随程序提供；许可全文见 _internal\birdcull\gui\fonts\Geist License (OFL).txt。
+- Latin letters and figures use the Geist font (Copyright 2026 The Geist Project Authors), bundled under the
+  SIL Open Font License 1.1 (full text in _internal\birdcull\gui\fonts\Geist License (OFL).txt).

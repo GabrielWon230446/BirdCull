@@ -1,0 +1,2 @@
+*.sh text eol=lf
+eyemodel/exclude.txt text eol=lf

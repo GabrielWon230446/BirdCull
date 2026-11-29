@@ -1,0 +1,26 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# build output (the packaged app is published as release assets, not in the repository)
+build/
+dist/
+*.spec.bak
+
+# per-folder analysis caches, should a test folder end up in here
+.birdcull/
+
+# third-party files fetched by `python -m birdcull setup` and data built by tools/build_species_data.py
+models/yolo11l-seg.pt
+models/birdtrace_*
+models/*.part
+exiftool/
+data/species/
+
+# OPPO Sans (22 MB, from OPPO's page; bundled into the app by packaging/BirdCull.spec, not kept in git)
+birdcull/gui/fonts/*.ttf
+birdcull/gui/fonts/*.otf
+birdcull/gui/fonts/*.ttc
+birdcull/gui/fonts/*License*.txt
+build/

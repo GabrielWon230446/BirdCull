@@ -1,0 +1,16 @@
+eye location error / bird long side (test split)
+BirdCull eye model     n=10601  median 0.005  within 2%  97.0%  within 5%  99.3%  within 10%  99.6%
+  cub                  n=1689  median 0.005  within 2%  96.6%  within 5%  99.6%  within 10%  99.8%
+  nabirds              n=7069  median 0.005  within 2%  97.0%  within 5%  99.3%  within 10%  99.7%
+  ningxia              n=1750  median 0.005  within 2%  98.2%  within 5%  99.6%  within 10%  99.8%
+  pascal_part          n=  93  median 0.009  within 2%  76.3%  within 5%  87.1%  within 10%  87.1%
+eye confidence: visible eyes median 0.94, birds with no visible eye median 0.57 (n=237)
+  threshold 0.3: keeps  99.2% of visible eyes, rejects  38.0% of no-eye birds
+  threshold 0.4: keeps  99.0% of visible eyes, rejects  43.0% of no-eye birds
+  threshold 0.5: keeps  98.6% of visible eyes, rejects  47.7% of no-eye birds
+  threshold 0.6: keeps  98.1% of visible eyes, rejects  51.9% of no-eye birds
+  threshold 0.7: keeps  97.2% of visible eyes, rejects  58.2% of no-eye birds
+  no-eye birds from cub: n=51, rejected at 0.3:   9.8%
+  no-eye birds from nabirds: n=127, rejected at 0.3:  55.1%
+  no-eye birds from ningxia: n=37, rejected at 0.3:   0.0%
+  no-eye birds from pascal_part: n=22, rejected at 0.3:  68.2%
