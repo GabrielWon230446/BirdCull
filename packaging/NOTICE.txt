@@ -29,7 +29,9 @@ Components shipped with the program and their licences:
                                              use only), the Ningxia wild bird fine-grained image
                                              dataset (2020-2021) and PASCAL-Part. It contains no
                                              SuperPicky weights.
-- ExifTool ................................. Phil Harvey, same terms as Perl (Artistic License or GPL)
+- ExifTool ................................. Phil Harvey, same terms as Perl (Artistic License or GPL).
+                                             Windows: exiftool.exe; macOS: the Perl script and its
+                                             lib/, run by the system's Perl
 - Python libraries ......................... PyTorch, torchvision, NumPy, SciPy (BSD); OpenCV, timm,
                                              safetensors (Apache-2.0); Pillow (MIT-CMU); rawpy (MIT)
                                              with LibRaw (LGPL-2.1 or CDDL-1.0); PySide6 / Qt
@@ -43,6 +45,12 @@ Components shipped with the program and their licences:
                                              Microsoft Software License Terms for Microsoft DirectX
                                              Machine Learning (DirectML): Windows only, as part of
                                              this application, not on its own
+  (ONNX Runtime and DirectML are in the Windows build only. On a Mac the models run with PyTorch on
+  the Apple silicon GPU through Metal, or on the processor.)
+
+Where these files are: the Windows build keeps them in the program folder's _internal\ folder (paths
+below); the Mac build in BirdCull.app/Contents/Resources/ (Control-click BirdCull in the Finder, Show
+Package Contents), e.g. Contents/Resources/birdcull/gui/fonts/.
 
 
 BirdCull：鸟片留删工具

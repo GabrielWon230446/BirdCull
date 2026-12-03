@@ -11,6 +11,11 @@ import re
 
 LANG = "zh"
 MISSING = set()
+_MAC = __import__("sys").platform == "darwin"
+# the modifier key of shortcuts as the keyboard labels it (Qt's Ctrl is the Command key on a Mac)
+MOD_KEY = "⌘" if _MAC else "Ctrl"
+# the Enter key, which a Mac keyboard labels return ("Enter a species ..." is the verb, left alone)
+_ENTER_KEY = re.compile(r"\bEnter\b(?! a\b| any\b)")
 _CJK = re.compile(r"[一-鿿]")
 
 
@@ -20,14 +25,34 @@ def set_lang(lang):
 
 
 def system_lang():
-    """'zh' when Windows' display language (or the locale elsewhere) is Chinese, else 'en'."""
+    """'zh' when the system's display language is Chinese, else 'en': Windows' display language, macOS's
+    first preferred language (System Settings > General > Language & Region), the locale elsewhere."""
+    import sys
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            return "zh" if (ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF) == 0x04 else "en"
+        except Exception:
+            pass
+    if sys.platform == "darwin":
+        # an app started from the Finder or the Dock has no LANG, so the locale module sees nothing there
+        first = _mac_languages()[:1]
+        if first:
+            return "zh" if first[0].lower().startswith("zh") else "en"
+    import locale
+    loc = (locale.getdefaultlocale()[0] or "").lower()
+    return "zh" if loc.startswith("zh") else "en"
+
+
+def _mac_languages():
+    """macOS's preferred languages in order, e.g. ['zh-Hans-CN', 'en-CN'] ([] when they can't be read)."""
+    import subprocess
     try:
-        import ctypes
-        return "zh" if (ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF) == 0x04 else "en"
+        out = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True,
+                             text=True, timeout=5).stdout
     except Exception:
-        import locale
-        loc = (locale.getdefaultlocale()[0] or "").lower()
-        return "zh" if loc.startswith("zh") else "en"
+        return []
+    return re.findall(r'"?([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*)"?\s*,?\s*$', out, re.M)
 
 
 _ONE = re.compile(r"(?<![\d.,])1 (photo|file|group|folder|species folder|bird photo|kept bird photo|pick)s\b")
@@ -42,5 +67,7 @@ def tr(text, **kw):
                 MISSING.add(text)
             s = text
         s = s.format(**kw) if kw else s
-        return _ONE.sub(r"1 \1", s)  # "1 photos" -> "1 photo"
-    return text.format(**kw) if kw else text
+        s = _ONE.sub(r"1 \1", s)  # "1 photos" -> "1 photo"
+    else:
+        s = text.format(**kw) if kw else text
+    return _ENTER_KEY.sub("Return", s) if _MAC else s

@@ -23,12 +23,24 @@ from .files import is_trash
 from .i18n import tr
 
 RANKED = ("bird", "subject")
+# frames with no subject to measure, by what kind of group they go in (analyze.measure_frame)
+FRAME_KINDS = {"not_bird": "无主体", "other_subject": "无主体", "unsure": "无法确定", "low_conf": "无法确定"}
+
+
+def is_ranked(r):
+    """Takes part in grouping and culling: birds, people and animals, and frames without a subject once
+    their sharpness was measured (analyze.measure_frame)."""
+    st = r.get("status")
+    return st in RANKED or (st in FRAME_KINDS and r.get("bird_sharp") is not None)
 
 
 def kind(r):
-    """'bird', '人' or '动物'; photos of different kinds are never in one group."""
-    if r.get("status") == "bird":
+    """'bird', '人', '动物', '无主体' or '无法确定'; photos of different kinds are never in one group."""
+    st = r.get("status")
+    if st == "bird":
         return "bird"
+    if st in FRAME_KINDS:
+        return FRAME_KINDS[st]
     return "人" if r.get("subject") == "人" else "动物"
 
 
@@ -45,8 +57,9 @@ DEFAULTS = {
     "keep_ratio": 0.20,    # share kept per group ("top" mode)
     "min_keep": 1,         # at least this many kept per group
     "region": "auto",          # species list: "auto" = photos' GPS, "" = any region, else an eBird code
-    "species_folders": True,   # 应用更改 sorts kept birds of a known species into folders named after it
-    "ratings": True,           # 应用更改 writes star ratings for Lightroom (精选 5, kept birds 4, others none)
+    "species_folders": True,   # older folders' setting, read by core.folder_mode when "folders" is not saved
+    "folders": "species",      # how 应用更改 sorts the files (core.FOLDER_MODES)
+    "ratings": True,           # 应用更改 writes the XMP information for Lightroom (精选 5, kept birds 3, reject flag, keywords)
     # score = 70% sharpness + 10% eye visibility + 10% bird size, then the exposure terms below.
     # (Until 2026-11 a further 20% came from a general aesthetics model; on 云南2609 it changed no
     # decision in "failures" mode and 1.4% of them in "top" mode, so it was dropped with the
@@ -222,7 +235,8 @@ def failures(members):
                 out[i] = tr("眼部与鸟身均明显不如组内同一只鸟最清晰的照片") if flock else tr("眼部与鸟身均明显不如组内最清晰的照片")
                 continue
         elif gb >= FAIL_GAP_NO_EYE:
-            out[i] = (tr("主体明显不如组内最清晰的照片") if m.get("status") == "subject"
+            out[i] = (tr("画面明显不如组内最清晰的照片") if m.get("status") in FRAME_KINDS
+                      else tr("主体明显不如组内最清晰的照片") if m.get("status") == "subject"
                       else tr("鸟身明显不如组内同一只鸟最清晰的照片") if flock else tr("鸟身明显不如组内最清晰的照片"))
             continue
         if ok_exposed and (m.get("over", 0) >= FAIL_OVER or m.get("under", 0) >= FAIL_UNDER):
@@ -399,6 +413,9 @@ def _linkage_labels(D, cut):
         return np.zeros(1, int)
     from scipy.cluster.hierarchy import fcluster, linkage
     from scipy.spatial.distance import squareform
+    # 1 - similarity dips a hair below 0 for near-identical frames (rounding); SciPy 1.15+ refuses a linkage
+    # with negative distances (the Mac build has SciPy 1.16), older versions took them as they were
+    D = np.maximum(D, 0)
     np.fill_diagonal(D, 0)
     return fcluster(linkage(squareform(D, checks=False), method="average"), t=cut, criterion="distance") - 1
 
@@ -420,8 +437,12 @@ def scene_clusters(recs, cache_dir, S=None):
     top = [(r["sp"][0][0], r["sp"][0][1]) if r.get("sp") else (None, 0.0) for r in recs]
     sure = np.array([p >= PHOTO_SURE for _, p in top])
     sid = np.array([s if s is not None else -1 for s, _ in top])
+    # a species the user set by hand (rec['sp_mark']) is never grouped with another species, however unsure
+    # the model is about that one: otherwise a few corrected frames stayed in their old group and folder
+    manual = np.array([r.get("sp_mark") is not None for r in recs])
+    differ = (sid[:, None] != sid[None, :]) & (sid[:, None] >= 0) & (sid[None, :] >= 0)
     D1 = 1.0 - S
-    D1[sure[:, None] & sure[None, :] & (sid[:, None] != sid[None, :])] = 2.0
+    D1[differ & ((sure[:, None] & sure[None, :]) | manual[:, None] | manual[None, :])] = 2.0
     lab1 = _linkage_labels(D1, 1.0 - SAME_PICTURE)
     pics = [list(np.flatnonzero(lab1 == k)) for k in range(lab1.max() + 1)]
     m = len(pics)
@@ -435,7 +456,7 @@ def scene_clusters(recs, cache_dir, S=None):
     mean = (M.T @ S @ M) / np.outer(size, size)
     colmax = np.stack([S[:, ix].max(1) for ix in pics], 1)          # n x m
     best = np.stack([colmax[ix].max(0) for ix in pics], 0)           # m x m
-    box = np.array([r["bbox"] for r in recs], np.float32)
+    box = np.array([r.get("bbox") or [0.0, 0.0, 1.0, 1.0] for r in recs], np.float32)  # frames: the whole picture
     C = np.stack([(box[:, 0] + box[:, 2]) / 2, (box[:, 1] + box[:, 3]) / 2], 1)
     Z = 0.5 * np.log(np.maximum((box[:, 2] - box[:, 0]) * (box[:, 3] - box[:, 1]), 1e-6))
     Cm = np.stack([np.median(C[ix], 0) for ix in pics])
@@ -586,6 +607,28 @@ def flock_clusters(recs, S):
     return [sorted(v, key=lambda r: r["time"]) for v in out.values()]
 
 
+FRAME_GAP = 10.0  # seconds: frames without a subject are compared only within this (frame_clusters)
+
+
+def frame_clusters(recs, S):
+    """Groups of frames without a subject (one kind and orientation, in time order): the same picture
+    (SAME_PICTURE) taken no more than FRAME_GAP apart, nothing else. With nothing but the whole picture to go
+    by, wider rules compared different things: grey sky over a mudflat looks alike in every thumbnail and a
+    dense flock has far more detail than two distant gulls (魔术林2610: people on the mudflat culled against
+    a shorebird flock an hour later), one burst can pan from a distant gull to a heron close by, and an empty
+    sky with a distant gull looks like the same sky with a heron 26 s later."""
+    if len(recs) == 1:
+        return [recs]
+    t = np.array([r["time"] for r in recs], float)
+    D = 1.0 - S
+    D[np.abs(t[:, None] - t[None]) > FRAME_GAP] = 2.0
+    lab = _linkage_labels(D, 1.0 - SAME_PICTURE)
+    out = {}
+    for i, k in enumerate(lab):
+        out.setdefault(int(k), []).append(recs[i])
+    return list(out.values())
+
+
 def group_kind(r):
     """kind(), with flock frames apart from the other birds: photos of different group kinds never share a group."""
     return "flock" if r.get("flock") else kind(r)
@@ -596,6 +639,7 @@ def _scene_key(ranked):
     import json
     sig = [(r["id"], r.get("sig"), kind(r), r["landscape"], r["sp"][0][0] if r.get("sp") else None,
             round(r["sp"][0][1], 2) if r.get("sp") else None, flock_hint(r), r.get("flock_mark"))
+           + (("sp_mark",) if r.get("sp_mark") is not None else ())  # only when set: other folders keep their cache
            for r in sorted(ranked, key=lambda r: r["id"])]
     return hashlib.sha1(json.dumps([SCENE_VERSION, FLOCK_VERSION, sig]).encode()).hexdigest()
 
@@ -641,7 +685,7 @@ def build_groups(records, params=None, cache_dir=None, edits=None):
     """
     import json
     p = dict(DEFAULTS, **(params or {}))
-    ranked = sorted((r for r in records if r.get("status") in RANKED), key=lambda r: r["time"])
+    ranked = sorted((r for r in records if is_ranked(r)), key=lambda r: r["time"])
     rid = {r["id"] for r in ranked}
     for r in records:
         r.pop("scene", None)
@@ -678,10 +722,15 @@ def build_groups(records, params=None, cache_dir=None, edits=None):
                             (np.flatnonzero(fl), flock_clusters)):
                 if sel.size:
                     clusters.extend(fn([birds[i] for i in sel], S[np.ix_(sel, sel)]))
-        for kd in ("人", "动物"):
+        for kd in ("人", "动物", "无主体", "无法确定"):
             for orient in (True, False):
                 subset = [r for r in ranked if kind(r) == kd and r["landscape"] == orient]
-                if subset:
+                if not subset:
+                    continue
+                if kd in ("无主体", "无法确定"):
+                    subset.sort(key=lambda r: r["time"])
+                    clusters.extend(frame_clusters(subset, frames_of(subset, cache_dir)))
+                else:
                     clusters.extend(scene_clusters(subset, cache_dir))
         try:
             (cache_dir / "scenes.json").write_text(json.dumps(

@@ -3,8 +3,8 @@
   python -m birdcull scan   <文件夹>   分析 + 分组 + 打开确认页面
   python -m birdcull review <文件夹>   只打开确认页面（用已有结果）
   python -m birdcull regroup <文件夹>  改参数后重新分组（不重跑模型）
-  python -m birdcull apply  <文件夹>   不开页面，直接应用（待删 -> _待删，非鸟 -> _非鸟，并写星级；--no-ratings 不写）
-  python -m birdcull undo   <文件夹>   撤销最近一次应用（移动和星级一起）
+  python -m birdcull apply  <文件夹>   不开页面，直接应用（按 --folders 整理文件，并写 XMP 信息；--no-ratings 不写）
+  python -m birdcull undo   <文件夹>   撤销最近一次应用（移动和 XMP 信息一起）
   python -m birdcull pick   <文件夹>   给锐度达到门槛的保留照片在文件名上加"_精选"（不移动；--dry-run 只列出）
   python -m birdcull unpick <文件夹>   撤销最近一次"精选"改名
   python -m birdcull unsuperpicky <文件夹>  把 SuperPicky 整理进星级/鸟种子文件夹的照片放回原位（--dry-run 只统计；不进 undo 的记录）
@@ -40,7 +40,11 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--no-ratings", action="store_true",
-                    help="apply：不写星级（默认写：精选 5 星、其余保留的鸟片 4 星、其他不打星，给 Lightroom 用）")
+                    help="apply：不写 XMP 信息（默认写，给 Lightroom 用：精选 5 星、其余保留的鸟片 3 星、其他不打星；"
+                         "待删照片加“排除”旗标；鸟种和结论写成关键字）")
+    ap.add_argument("--folders", choices=["none", "trash", "species", "stars", "species-stars"],
+                    help="apply：文件夹整理方式。none＝不移动任何文件；trash＝只把待删移入 _待删；species＝按鸟种分文件夹"
+                         "（默认）；stars＝按星级分文件夹；species-stars＝鸟种文件夹下再按星级分。设置会记在该文件夹里")
     ap.add_argument("--dry-run", action="store_true", help="pick：只列出会改名的照片，不改；unsuperpicky：只统计，不移动")
     a = ap.parse_args(argv)
 
@@ -51,7 +55,8 @@ def main(argv=None):
         sys.exit(f"文件夹不存在: {root}")
     cache = cache_dir(root, a.cache)
     params = {"cull_mode": a.cull_mode, "keep_ratio": a.keep, "min_keep": a.min_keep,
-              "ratings": False if a.no_ratings else None}
+              "ratings": False if a.no_ratings else None,
+              "folders": a.folders.replace("-", "_") if a.folders else None}
 
     if a.cmd == "scan":
         scan(root, cache, a.models, recursive=not a.no_recursive, source=a.source)
@@ -62,7 +67,7 @@ def main(argv=None):
         serve(root, cache, a.port, open_browser=not a.no_browser)
     elif a.cmd == "apply":
         n, errs, res = apply_moves(root, cache, params)
-        print(f"已移动 {n} 个文件（待删 -> _待删，非鸟 -> _非鸟），写入星级 {res.get('rated', 0)} 个文件")
+        print(f"已移动 {n} 个文件，写入 XMP 信息 {res.get('rated', 0)} 个文件")
         for e in errs:
             print("  错误:", e)
     elif a.cmd == "undo":

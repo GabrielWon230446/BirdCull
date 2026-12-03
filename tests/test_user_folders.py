@@ -80,4 +80,5 @@ def test_no_stars_written_in_the_users_folder(tmp_path):
     from birdcull import ratings
     records = [rec("DSC_1.JPG"), rec("狗/DSC_2.JPG", user_dir="狗"),
                rec("狗/DSC_3.JPG", decision="delete", user_dir="狗", moved="_待删")]  # deleted by hand: 0 stars
-    assert ratings.pending({"records": records}, tmp_path) == {"DSC_1.JPG": 4, "狗/DSC_3.JPG": 0}
+    todo = ratings.pending({"records": records}, tmp_path)
+    assert {i: w["r"] for i, w in todo.items()} == {"DSC_1.JPG": 3, "狗/DSC_3.JPG": 0}

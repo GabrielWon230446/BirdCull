@@ -54,6 +54,9 @@ EN = {
     "CPU（没有可用的 NVIDIA 显卡，分析会慢很多）": "CPU (no usable NVIDIA graphics card, analysis is much slower)",
     "GPU：{name}": "GPU: {name}",
     "GPU（DirectML）：{name}": "GPU (DirectML): {name}",
+    "GPU：Apple 芯片（Metal）": "GPU: Apple silicon (Metal)",
+    "CPU · Apple 芯片的 GPU 未通过运算校验，因此使用处理器":
+        "CPU · the Apple silicon GPU failed its accuracy check, so the processor is used",
     "CPU · 这台电脑的显卡比处理器慢，因此使用处理器": "CPU · this PC's graphics chip is slower than its processor, so the processor is used",
     "CPU · 未检测到可用的显卡，分析速度会明显降低": "CPU · no usable graphics card found; analysis will be considerably slower",
     "已放回 {n} 个文件": "Put back {n} files",
@@ -947,6 +950,9 @@ EN = {
     "Geist 字体": "Geist font",
     "界面西文与数字字体": "Latin letters and figures of the interface",
     "完整的许可条款见程序目录中的 LICENSE 与 NOTICE.txt。": "The full licence terms are in LICENSE and NOTICE.txt in the program folder.",
+    "完整的许可条款见程序包内的 LICENSE 与 NOTICE.txt：在访达中按住 Control 点按 BirdCull，选择“显示包内容”，位于 Contents/Resources。":
+        "The full licence terms are in LICENSE and NOTICE.txt inside the app: Control-click BirdCull in the Finder, choose "
+        "Show Package Contents, then open Contents/Resources.",
     "应用更改只会将待删照片移入“{f}”文件夹，不会删除任何照片；请检查后自行删除。":
         "Applying changes only moves photos to the “{f}” folder; nothing is ever deleted. Check them, then delete them yourself.",
     "BirdCull {x}：待删照片只会移入“{f}”文件夹，请检查后自行删除。":
@@ -965,8 +971,8 @@ EN = {
     "已取消对比选择": "Comparison choice cleared",
     "与 {name} 对比": "Compare with {name}",
     "已选为第一张对比照片": "First photo chosen for comparison",
-    "再选一张照片按 C，或按住 Ctrl 单击，即可并排对比":
-        "Press C on another photo, or Ctrl+click it, to compare the two side by side",
+    "再选一张照片按 C，或按住 {mod} 单击，即可并排对比":
+        "Press C on another photo, or {mod}+click it, to compare the two side by side",
     "已选为对比": "Chosen to compare",
     "已选为第一张对比照片 · 换到另一张后按 C 开始对比":
         "First photo chosen for comparison · go to another photo and press C to compare",
@@ -974,4 +980,129 @@ EN = {
         "Compare · C: choose one photo, then press C on another to see the two side by side",
     "方向键选 · 空格大图 · 回车留 · X 删 · N 不是鸟 · C 对比 · Tab 换组 · 右键改分组":
         "Arrows select · Space view · Enter keep · X delete · N not a bird · C compare · Tab next group · right-click to regroup",
+    # 2026-11-30: species by hand, selection, AF frame, frames without a subject, the summary after applying
+    '无主体与无法确定的画面分为 {g} 组，保留 {keep} 张，待删 {delete} 张；': 'frames without a subject and uncertain frames in {g} groups, {keep} kept, {delete} to delete; ',
+    '补充分析：{n} 张无主体或无法确定的照片，测量画面清晰度': 'Supplementary analysis: measuring the sharpness of {n} frames without a subject or uncertain frames',
+    '  画面清晰度 {done}/{total}  {rate} 张/秒': '  frame sharpness {done}/{total}  {rate} photos/s',
+    '画面明显不如组内最清晰的照片': 'Clearly less sharp than the sharpest frame of the group',
+    '相机对焦框': 'Camera AF frame',
+    '仅供参考': 'For reference only',
+    '这些照片不分组，也不会标出其中模糊的重复照片': 'These photos are not grouped, and blurred duplicates among them are not marked',
+    '无主体与无法确定照片的清晰度': 'Sharpness of frames without a subject and uncertain frames',
+    '画面 {b}': 'Frame {b}',
+    '更正鸟种 · E：选中多张时一起修改': 'Correct the species · E: with several photos selected, all of them change',
+    '改鸟种': 'Species',
+    '多选': 'Select several',
+    '画面最清晰处 {b}': 'Sharpest part of the frame {b}',
+    '相机记录的对焦框 · 仅供参考，不影响评分与去留': 'The AF frame the camera recorded · for reference only; it does not affect the ranking or the decisions',
+    '位于另一只鸟': 'On another bird',
+    '处理完成': 'Done',
+    '完成': 'Done',
+    '打开文件夹': 'Open folder',
+    '将 {f} 改为下面选择的鸟种。': 'Change {f} to the species chosen below.',
+    '将这 {n} 张照片改为同一个鸟种。': 'Change these {n} photos to one species.',
+    '输入鸟种的中文名或英文名': "Type the species' English or Chinese name",
+    '无主体画面 · 按画面清晰度比较': "No subject · compared on the frame's sharpness",
+    '无法确定 · 按画面清晰度比较，其中可能有未识别的鸟': "Uncertain · compared on the frame's sharpness; may include birds that were not recognised",
+    '{n} 张照片已改为“{name}”': '{n} photos changed to “{name}”',
+    '{n} 张照片已恢复模型识别的鸟种': '{n} photos are back to the identified species',
+    '已更正鸟种': 'Species corrected',
+    '已手动确认': 'Confirmed by hand',
+    '移动了 {n} 张照片，共 {f} 个文件': '{n} photos moved, {f} files in all',
+    '写入了 {n} 个星级': '{n} star ratings written',
+    '待删照片已移入“{f}”文件夹，BirdCull {x}；请检查后自行删除。': 'Photos to delete were moved to the “{f}” folder; BirdCull {x}. Check them, then delete them yourself.',
+    '如需恢复，点击“撤销上次应用”即可整批还原。': 'To restore everything, click “Undo last apply”.',
+    '更正鸟种': 'Correct species',
+    '改为：{name}': 'Change to: {name}',
+    '{n} 张都保留': 'Keep all {n}',
+    '{n} 张都删除': 'Delete all {n}',
+    '取消选择': 'Clear selection',
+    '；其中 {k} 张不在当前视图中，取消勾选“只看有删的组”或切换鸟种筛选即可看到': '; {k} of them are not in the current view: clear “Only groups with deletions” or change the species filter to see them',
+    '；其中 {k} 张不在当前视图中': '; {k} of them are not in the current view',
+    '本次没有需要移动的照片。': 'No photos needed moving this time.',
+    '精选 · 5 星': 'Picks · 5 stars',
+    '涉及鸟种 · {n} 种': 'Species · {n}',
+    '鸟种无法确定': 'Species uncertain',
+    '{n} 个文件未能处理': '{n} files could not be processed',
+    ' {n} 张': ' {n}',
+    '当前：{s}': 'Now: {s}',
+    '改正后照片会按新的鸟种重新分组，保留的照片在应用更改时移入该鸟种的文件夹。整个鸟种都认错时，可在鸟种筛选旁点击编辑按钮一次改完。': "Corrected photos are regrouped by their new species, and kept ones move to that species' folder when you apply changes. When a whole species was misidentified, use the edit button next to the species filter to change all of it at once.",
+    '名录中没有这个鸟种，请从下拉列表中选择': 'This species is not in the list; choose one from the suggestions',
+    '无主体与无法确定': 'No subject / uncertain',
+    '按画面清晰度分组比较；保留的无主体画面移入非鸟文件夹，无法确定的保留在原位置': "Grouped and compared on the frame's sharpness; kept frames without a subject move to the non-bird folder, uncertain ones stay where they are",
+    '整组 {n} 张改鸟种…': 'Change species of the whole group ({n})…',
+    '恢复模型识别的鸟种': 'Back to the identified species',
+    '文件夹内所有识别为“{name}”的照片改为…': 'Change every photo identified as “{name}” in this folder to…',
+    '{n} 张都不是鸟': 'None of the {n} is a bird',
+    '已选择 {n} 张：回车 保留 · X 删除 · E 改鸟种 · N 不是鸟 · Esc 取消选择。Shift+单击 或 Shift+方向键 选择一段，{mod}+Shift+单击 增减单张。': '{n} selected: Enter keep · X delete · E species · N not a bird · Esc clear. Shift+click or Shift+arrows select a run; {mod}+Shift+click adds or removes one photo.',
+    '无法更正鸟种': 'Cannot correct the species',
+    '只有鸟类照片可以更正鸟种；人物、动物和无法确定的照片请先按 N 改回鸟': 'Only bird photos have a species; press N first to turn people, animals or uncertain frames back into birds',
+    '建议': 'Suggestions',
+    '整组恢复模型识别的鸟种': 'Whole group back to the identified species',
+    '选中的 {n} 张改鸟种…': 'Change species of the {n} selected…',
+    '{n} 张改鸟种…': 'Change species of {n}…',
+    ' · 本次 +{n}': ' · +{n}',
+    '本次': 'This time',
+    '其余 {n} 种': '{n} more species',
+    '合焦区域 · 计算中…': 'In focus · working…',
+    '未找到明显合焦的区域': 'Nothing clearly in focus',
+    '鸟种已更正 · 关闭大图后重新分组': 'Species corrected · regrouped when the viewer closes',
+    # ---------- 2026-12-01: folder modes, XMP information for Lightroom, information panel in the big view ----------
+    '没找到 exiftool，没有写入 XMP 信息': 'ExifTool not found: no XMP information written',
+    '读取相机、镜头、曝光参数与对焦点，写入星级、旗标与关键字':
+        'Reads camera, lens, exposure and AF points; writes star ratings, flags and keywords',
+    '不移动任何文件': "Don't move any files",
+    '只移出待删照片': 'Move only photos to delete',
+    '按鸟种分文件夹': 'Folders by species',
+    '按星级分文件夹': 'Folders by stars',
+    '鸟种文件夹内再按星级分': 'Species folders, then stars',
+    '照片和同名文件都留在原位置，只写入 XMP 信息；适合已导入 Lightroom 的照片':
+        'Photos and their companion files stay where they are; only the XMP information is written. '
+        'Best for photos already in Lightroom',
+    '待删照片移入“{t}”，其余照片都留在原位置': 'Photos to delete go to "{t}"; everything else stays where it is',
+    '待删照片移入“{t}”，人物、动物与无主体画面移入“{n}”，保留的鸟片按鸟种分文件夹':
+        'Photos to delete go to "{t}", people, animals and frames without a subject to "{n}", kept bird photos into '
+        'a folder per species',
+    '待删照片移入“{t}”，人物、动物与无主体画面移入“{n}”，保留的鸟片分入“{a}”和“{b}”':
+        'Photos to delete go to "{t}", people, animals and frames without a subject to "{n}", kept bird photos into '
+        '"{a}" and "{b}"',
+    '与“按鸟种分文件夹”相同，每个鸟种文件夹内再分“{a}”和“{b}”':
+        'As "Folders by species", with "{a}" and "{b}" inside each species folder',
+    '文件夹整理': 'Sort files',
+    '写入 XMP 信息：星级、排除旗标、鸟种与结论关键字': 'Write XMP information: stars, reject flag, species and verdict keywords',
+    'Lightroom 等软件导入照片时读取；精选 5 星、次片 3 星，待删照片加“排除”旗标（Lightroom Classic 13.2 及以上）':
+        'Read by Lightroom and similar programs on import: picks 5 stars, keepers 3 stars, photos to delete get the '
+        '"Rejected" flag (Lightroom Classic 13.2 and later)',
+    '将处理 {n} 张照片': '{n} photos will be processed',
+    '，移动其中 {m} 张，共 {f} 个文件，包括同名的 RAW、XMP 等文件':
+        '; {m} of them move, {f} files including their RAW, XMP and other companion files',
+    '写入 XMP 信息': 'Write XMP information',
+    '为 {n} 个文件写入了 XMP 信息': 'wrote XMP information into {n} files',
+    '应用更改不会移动或删除任何照片，只写入 XMP 信息。': 'Apply changes moves and deletes no photos; it only writes XMP information.',
+    '按当前设置，没有需要应用的更改。': 'With these settings there is nothing to apply.',
+    '按星级移入“{a}”和“{b}”': 'Into "{a}" and "{b}" by stars',
+    '{n} 张照片已在之前的应用中整理过，将保持现在的位置；如需全部按新方式整理，请先撤销上次应用。':
+        '{n} photos were sorted by an earlier apply and stay where they are; to sort everything the new way, '
+        'undo the last apply first.',
+    '所有照片都留在原位置。在 Lightroom 中可按“排除”旗标、星级或 BirdCull 关键字筛选；已导入的照片请在 Lightroom 中选择“元数据 > 从文件读取元数据”。':
+        'Every photo stays where it is. In Lightroom, filter by the "Rejected" flag, stars or the BirdCull keywords; '
+        'for photos already imported, choose Metadata > Read Metadata from Files in Lightroom.',
+    'BirdCull {x}：待删照片只会移入“{f}”文件夹，请检查后自行删除。已导入 Lightroom 的照片被移动后，Lightroom 会提示找不到文件。':
+        'BirdCull {x}: photos to delete only go to the "{f}" folder; check them and delete them yourself. '
+        'Photos already in Lightroom are reported missing there once they are moved.',
+    '按鸟种移入 {k} 个文件夹，每个文件夹内再分“{a}”和“{b}”；鸟种无法确定的照片保留在原位置':
+        'Into {k} species folders, each split into "{a}" and "{b}"; photos of uncertain species stay where they are',
+    '次片，即其余保留的鸟片，写入 3 星': 'Keepers, the other kept bird photos: 3 stars',
+    '待删照片，在 Lightroom 中显示为“排除”': 'Photos to delete, shown as "Rejected" in Lightroom',
+    '鸟种写在“{s}”下，结论（精选、次片、废片等）写在“BirdCull”下':
+        'Species under "{s}", the verdict (Pick, Keeper, Reject ...) under "BirdCull"',
+    '排除旗标': 'Reject flag',
+    '关键字': 'Keywords',
+    '所有照片都留在原位置。在 Lightroom 中可按“排除”旗标筛出待删照片；已导入的照片请选择“元数据 > 从文件读取元数据”。':
+        'Every photo stays where it is. In Lightroom the "Rejected" flag finds the photos to delete; for photos '
+        'already imported, choose Metadata > Read Metadata from Files.',
+    '{f}: 找不到，XMP 信息没有改回': '{f}: not found, XMP information not restored',
+    '{f}: XMP 信息没有改回': '{f}: XMP information not restored',
+    '{f}: XMP 信息没写进去': '{f}: XMP information could not be written',
+    '信息面板': 'Info panel',
 }

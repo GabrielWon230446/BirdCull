@@ -102,8 +102,12 @@ class DeviceProbe(QThread):
             b = choose_backend()  # may time the GPU against the CPU (a second or two)
             if b.kind == "cuda":
                 self.done.emit(tr("GPU：{name}", name=b.name))
+            elif b.kind == "mps":
+                self.done.emit(tr("GPU：Apple 芯片（Metal）"))
             elif b.kind == "dml":
                 self.done.emit(tr("GPU（DirectML）：{name}", name=b.name))
+            elif any(n.startswith("Apple GPU") for n in b.notes):
+                self.done.emit(tr("CPU · Apple 芯片的 GPU 未通过运算校验，因此使用处理器"))
             elif any("ms vs CPU" in n for n in b.notes):
                 self.done.emit(tr("CPU · 这台电脑的显卡比处理器慢，因此使用处理器"))
             else:

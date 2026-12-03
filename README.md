@@ -4,7 +4,8 @@
 
 BirdCull reads a folder of bird photos, groups the frames that show the same scene, ranks every group by how
 sharp the bird is, and marks the clear failures — or everything below a share you choose — for deletion.
-Kept birds are sorted into species folders and get star ratings that Lightroom can read.
+Kept birds can be sorted into species or star-rating folders, or left exactly where they are, and every photo
+gets stars, a reject flag and keywords that Lightroom can read.
 
 Nothing is ever deleted. Rejected photos are moved to a `_ToDelete` folder for you to check, and every change
 can be undone.
@@ -24,6 +25,8 @@ can be undone.
 - Portrait and landscape frames are never mixed. Birds, people and animals are grouped separately.
 - **Flocks:** frames with several species, or with many birds, are grouped among themselves by scene and burst
   instead of being scattered over wrong species groups. Kept flock frames go to a `Flocks` folder.
+- **Frames without a subject** (landscapes, an empty sky) and frames BirdCull cannot decide on are grouped too,
+  but only with the same picture taken within a few seconds.
 - Groups can be split or joined by hand.
 
 ### Ranks each group by sharpness
@@ -50,28 +53,39 @@ contour against the background does not count as detail), so it does not rise ju
 In both modes a single frame and the best frame of every group are always kept. Once you have applied a
 decision it stays fixed; only your own changes alter it later.
 
-### Picks and star ratings for Lightroom
+### Picks, stars, flags and keywords for Lightroom
 
 - **Picks** are kept frames with the eye found, normal exposure and sharpness close to the group's sharpest —
   at most the top 10% of a group. Press `F` to add or remove a pick by hand.
-- **Ratings:** picks get 5 stars, other kept bird photos 4 stars, everything else none. The rating goes into an
-  XMP sidecar for RAW files (a new sidecar holds only the rating) and into the file itself for JPG and DNG.
-  A rating you change later in Lightroom is left alone unless BirdCull's own rating for that photo changes.
+- **Stars:** picks get 5 stars, other kept bird photos (keepers) 3 stars, everything else none.
+- **Reject flag:** photos to delete get Lightroom's *Rejected* flag (`xmpDM:pick`, read by Lightroom Classic 13.2
+  and later), so they can be filtered out even when no file is moved.
+- **Keywords:** the group's species under `Bird species`, and BirdCull's verdict under `BirdCull` — `Pick`,
+  `Keeper`, `Reject`, `Non-bird`, `Unsure`, plus `Flock` for flock frames (Chinese keywords in a folder named in
+  Chinese).
+- Everything goes into an XMP sidecar for RAW files (a new sidecar holds only these fields) and into the file
+  itself for JPG and DNG. Stars, flags and keywords you change later in Lightroom are left alone; keywords
+  BirdCull did not add are never removed. For photos already in a catalogue, *Metadata → Read Metadata from
+  Files* brings the changes into Lightroom.
 
 ### Species identification
 
 - Species come from the BirdTrace model, limited to the **eBird checklist of the shooting region**. The region
   is chosen before analysis; "Automatic" uses the photos' GPS.
 - Each group's species is decided by vote; a group the model is unsure about is labelled as such.
-- When changes are applied, kept bird photos of groups with a known species are **sorted into one folder per
-  species** (can be turned off).
-- A wrong species can be corrected for the whole folder in one step.
+- **Correct a species** with `E`: for one photo, the selected photos, the whole group, or every photo in the
+  folder identified as that species. Corrected photos leave their old group and are grouped with that species.
+  A correction can be taken back at any time.
+- Kept bird photos of groups with a known species can be **sorted into one folder per species** when changes
+  are applied.
 
 ### Knows what is not a bird
 
 - **People and animals** are ranked too, by the sharpness of the subject only. Kept ones go to `_NonBird`,
-  duplicates to `_ToDelete`. Landscapes and plants without a subject go to `_NonBird`; frames BirdCull cannot
-  decide on stay where they are.
+  duplicates to `_ToDelete`.
+- **Frames without a subject** and frames BirdCull cannot decide on are ranked by the sharpest part of the
+  picture, so blurred repeats are marked for deletion like any other. Kept frames without a subject go to
+  `_NonBird`; kept undecided frames stay where they are.
 - Squirrels, leaves and insects that the detector took for a bird are flagged **"maybe not a bird"** when the
   species model's answer is spread over many species; obvious cases such as crabs are taken out of the bird
   groups automatically. Press `N` to mark or unmark a photo.
@@ -80,10 +94,15 @@ decision it stays fixed; only your own changes alter it later.
 
 - Culling works entirely from the keyboard: arrow keys move, `Tab` jumps to the next group, `Enter` keeps,
   `X` deletes, `Space` opens the large view.
-- The **large view** shows the camera's AF point (Nikon Z, Sony, OM System / Olympus), the eye circle and the
-  bird's outline; `P` highlights the areas that are in focus. Zoom and position are kept from photo to photo.
-- The **detail panel** shows camera, lens and exposure, a 100% crop of the head next to the group's sharpest
-  frame, why a photo is marked for deletion, and how its score is made up.
+- **Select several photos** with `Shift`+click or `Shift`+arrow keys (`Ctrl`+`Shift`+click adds or removes one);
+  `Enter`, `X`, `E` and `N` then act on all of them.
+- The **large view** shows the AF area the camera recorded (Nikon Z, Sony, OM System / Olympus — for reference
+  only, it never affects the ranking), the eye circle and the bird's outline; `P` highlights the areas that are
+  in focus, measured at full resolution around the bird so it works on small birds too. Zoom and position are
+  kept from photo to photo, and a zoomed photo always fills the window.
+- The **detail panel** shows camera, lens and exposure, where the AF area lies on the bird, a 100% crop of the
+  head next to the group's sharpest frame, why a photo is marked for deletion, and how its score is made up.
+  The large view has the same panel; `I` shows or hides it.
 - **Compare** any two photos side by side or one above the other (`C`), each side zoomed and moved on its own
   or both together.
 - A **live preview** shows each photo while it is being analysed, with the detected bird, eye and AF point.
@@ -92,8 +111,15 @@ decision it stays fixed; only your own changes alter it later.
 
 - Analyses **JPG or RAW**. In RAW mode the camera's embedded preview is used. Files with the same name — the
   other format, XMP sidecars, DxO `.dop` files — always move together.
-- **Apply changes** moves files into `_ToDelete`, `_NonBird`, `Flocks` and the species folders.
-  **Undo last apply** puts every file back and restores the previous star ratings.
+- **Apply changes** sorts the files the way you choose each time:
+  - **Don't move any files** — only the XMP information is written; best for photos already in Lightroom.
+  - **Move only photos to delete** — into `_ToDelete`; everything else stays where it is.
+  - **Folders by species** — `_ToDelete`, `_NonBird`, `Flocks` and one folder per species.
+  - **Folders by stars** — kept birds into `5-star picks` and `3-star keepers`.
+  - **Species folders, then stars** — both: the two star folders inside every species folder.
+- After applying, a summary shows how many photos and files were moved, what was kept, picked and marked for
+  deletion, and which species went where.
+- **Undo last apply** puts every file back and restores the previous stars, flags and keywords.
 - Sub-folders you created yourself are left untouched.
 - Results are cached in a hidden `.birdcull` folder inside the photo folder, so a folder opens again instantly.
 - Folder names follow the interface language (`_待删` / `_非鸟` in Chinese).
@@ -131,8 +157,8 @@ The training and evaluation code is in [`eyemodel/`](eyemodel), the evaluation i
 ## Installation
 
 Download **all three** installer files from the [latest release](https://github.com/GabrielWon230446/BirdCull/releases/latest)
-into one folder — `BirdCull-Setup-2.1.exe`, `BirdCull-Setup-2.1-1.bin` and `BirdCull-Setup-2.1-2.bin`, 3.9 GB in all —
-and run `BirdCull-Setup-2.1.exe`. The installer contains everything BirdCull needs and works without an internet
+into one folder — `BirdCull-Setup-2.2.exe`, `BirdCull-Setup-2.2-1.bin` and `BirdCull-Setup-2.2-2.bin`, 3.9 GB in all —
+and run `BirdCull-Setup-2.2.exe`. The installer contains everything BirdCull needs and works without an internet
 connection. It asks for its own language, whether to install for all users or only for you, the install location,
 and BirdCull's interface language. The release notes list the SHA-256 of each file.
 
@@ -168,6 +194,11 @@ itself.
 
 `python -m pytest` runs the tests. `packaging/BirdCull.spec` (PyInstaller) builds the app folder and
 `packaging/installer.iss` (Inno Setup 6) the installer.
+
+**macOS (experimental).** The code also runs on Apple-silicon Macs (the models on the Apple GPU through Metal).
+`packaging/mac/build.sh` builds an ad-hoc-signed `BirdCull.app` and a DMG with Python 3.11 and the versions in
+`packaging/mac/requirements.txt`; the app needs macOS 14 or later. It has been built and tested on GitHub's
+macOS 15 runners, not yet on a physical Mac, and no Mac build is released.
 
 ## Licence
 

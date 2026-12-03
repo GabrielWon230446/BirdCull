@@ -198,6 +198,9 @@ def size_word(a):
 
 
 def size_text(r):
+    """'鸟 2.4%' / '主体 2.4%', or '' for a frame without a subject box (measured as a whole picture)."""
+    if not r.get("bbox"):
+        return ""
     a = bird_area(r)
     return tr("鸟 {p}%", p=f"{a * 100:.1f}") if r.get("status") == "bird" else tr("主体 {p}%", p=f"{a * 100:.1f}")
 
@@ -206,8 +209,16 @@ def focus_text(r):
     w = r.get("focus_where")
     if not r.get("focus"):
         return tr("相机未记录")
-    return {"head": tr("位于头部"), "bird": tr("位于鸟身"), "box": tr("位于鸟附近"),
+    return {"head": tr("位于头部"), "bird": tr("位于鸟身"), "other": tr("位于另一只鸟"), "box": tr("位于鸟附近"),
             "outside": tr("不在鸟上")}.get(w, tr("已记录"))
+
+
+def focus_level(r):
+    """Chip colour of the AF frame's place: green on the bird, grey otherwise (never red: the camera may
+    focus with a large zone, and the AF point never counts in the ranking)."""
+    if not r.get("focus"):
+        return "neutral"
+    return "ok" if r.get("focus_where") in ("head", "bird") else "neutral"
 
 
 def focus_sentence(r):

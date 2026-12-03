@@ -111,6 +111,8 @@ class Pane(Canvas):
             x += _pill(p, x, y, badge_text(r) + (tr("·手动") if is_manual(r) else ""), col, ink, bold, h=24) + 6
         if is_pick(r):
             x += _pill(p, x, y, "", GOLD, QColor(42, 31, 0), bold, h=24, icon="star") + 6
+        from .viewer import peak_pill
+        x += peak_pill(p, x, y, self.peak_state, h=24)
         p.setFont(font(12.5))
         where = p.fontMetrics().elidedText(self.where_text, Qt.ElideLeft, int(max(0, (W - 2 * e) * 0.45)))
         ww = p.fontMetrics().horizontalAdvance(where)
@@ -141,7 +143,8 @@ class Pane(Canvas):
         x, y = e + 12, H - e - 62
         f = font(12)
         p.setFont(f)
-        if r.get("status") in ("bird", "subject"):
+        from ..grouping import is_ranked
+        if is_ranked(r) and r.get("decision") in ("keep", "delete"):
             for text, level in (sharp_verdict(r), expo_verdict(r), (size_text(r), "neutral")):
                 if text and x + p.fontMetrics().horizontalAdvance(text) + 22 <= right:
                     x += _chip(p, x, y, text, level, True, f) + 6
@@ -438,16 +441,19 @@ class CompareDialog(QDialog):
         from .workers import TaskWorker
         pn = self.panes[k]
         pn.peak = None
+        pn.peak_state = "busy" if self.peaking and pn.img is not None else None
         pn.update()
         if not self.peaking or pn.img is None:
             return
         img, i = pn.img, self.idx[k]
-        job = TaskWorker(lambda: sharpness_overlay(qimage_rgb(img)))
+        bbox = (pn.rec or {}).get("bbox")
+        job = TaskWorker(lambda: sharpness_overlay(qimage_rgb(img, None), bbox))
         _JOBS.add(job)
 
         def done(peak):
             if self.peaking and self.idx[k] == i and pn.img is img:
                 pn.peak = peak
+                pn.peak_state = "on" if peak is not None else "none"
                 pn.update()
         job.done.connect(done)
         job.finished.connect(lambda: _JOBS.discard(job))

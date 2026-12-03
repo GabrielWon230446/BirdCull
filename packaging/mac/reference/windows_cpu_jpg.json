@@ -1,0 +1,186 @@
+{
+ "bird_1.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 7,
+  "keep_dir": "戴胜",
+  "pick": true,
+  "eye_ok": true,
+  "bbox": [
+   0.3638,
+   0.1999,
+   0.7126,
+   0.7235
+  ],
+  "eye": [
+   0.5211,
+   0.3184
+  ],
+  "bird_sharp": 1363.7,
+  "eye_sharp": 1427.7,
+  "eye_conf": 0.971,
+  "species": 3055,
+  "species_p": 0.817
+ },
+ "bird_2.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 6,
+  "keep_dir": "红隼",
+  "pick": true,
+  "eye_ok": true,
+  "bbox": [
+   0.0751,
+   0.1282,
+   0.7875,
+   0.9446
+  ],
+  "eye": [
+   0.6648,
+   0.1922
+  ],
+  "bird_sharp": 1254.1,
+  "eye_sharp": 1192.4,
+  "eye_conf": 0.974,
+  "species": 3760,
+  "species_p": 0.715
+ },
+ "bird_3.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 0,
+  "keep_dir": "鸟群",
+  "pick": true,
+  "eye_ok": true,
+  "bbox": [
+   0.3851,
+   0.0637,
+   0.9316,
+   0.9552
+  ],
+  "eye": [
+   0.4638,
+   0.1099
+  ],
+  "bird_sharp": 1153.4,
+  "eye_sharp": 1094.7,
+  "eye_conf": 0.949,
+  "species": 508,
+  "species_p": 0.889
+ },
+ "bird_4.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 3,
+  "keep_dir": "田鹨",
+  "pick": true,
+  "eye_ok": true,
+  "bbox": [
+   0.0698,
+   0.1665,
+   0.8396,
+   0.8539
+  ],
+  "eye": [
+   0.6828,
+   0.2092
+  ],
+  "bird_sharp": 1100.1,
+  "eye_sharp": 1171.3,
+  "eye_conf": 0.968,
+  "species": 9360,
+  "species_p": 0.803
+ },
+ "bird_5.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 4,
+  "keep_dir": "白斑黑石䳭",
+  "pick": true,
+  "eye_ok": true,
+  "bbox": [
+   0.2546,
+   0.1342,
+   0.9217,
+   0.9089
+  ],
+  "eye": [
+   0.4222,
+   0.2364
+  ],
+  "bird_sharp": 1216.4,
+  "eye_sharp": 1272.4,
+  "eye_conf": 0.956,
+  "species": 8746,
+  "species_p": 0.999
+ },
+ "bird_6.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 5,
+  "keep_dir": "红领绿鹦鹉",
+  "pick": true,
+  "eye_ok": true,
+  "bbox": [
+   0.2063,
+   0.1968,
+   0.7102,
+   0.9041
+  ],
+  "eye": [
+   0.6103,
+   0.2317
+  ],
+  "bird_sharp": 1128.0,
+  "eye_sharp": 1114.7,
+  "eye_conf": 0.926,
+  "species": 3854,
+  "species_p": 0.993
+ },
+ "bird_7.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 2,
+  "keep_dir": "线尾燕",
+  "pick": true,
+  "eye_ok": true,
+  "bbox": [
+   0.2752,
+   0.1513,
+   0.6757,
+   0.9445
+  ],
+  "eye": [
+   0.2674,
+   0.2197
+  ],
+  "bird_sharp": 1053.2,
+  "eye_sharp": 1321.0,
+  "eye_conf": 0.605,
+  "species": 7224,
+  "species_p": 1.0
+ },
+ "bird_8.jpg": {
+  "status": "bird",
+  "decision": "keep",
+  "group": 1,
+  "keep_dir": "线尾燕",
+  "pick": false,
+  "eye_ok": true,
+  "bbox": [
+   0.3894,
+   0.2375,
+   0.9259,
+   0.7359
+  ],
+  "eye": [
+   0.4296,
+   0.2923
+  ],
+  "bird_sharp": 1057.0,
+  "eye_sharp": 1292.6,
+  "eye_conf": 0.913,
+  "species": 7224,
+  "species_p": 1.0
+ }
+}

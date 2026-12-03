@@ -6,7 +6,7 @@ CUDA and Apple's GPU run the PyTorch models. DirectML runs ONNX copies of the sa
 them (YOLO's pre/post-processing) stays on the CPU.
 
 BIRDCULL_DEVICE overrides the choice (testing, or a user whose GPU misbehaves):
-  cuda | dml | dml:<adapter index> | cpu
+  cuda | mps | dml | dml:<adapter index> | cpu
 """
 import os
 from dataclasses import dataclass, field
@@ -120,7 +120,7 @@ def backend() -> Backend:
     if forced in (None, "cuda") and torch.cuda.is_available():
         _BACKEND = Backend("cuda", torch.cuda.get_device_name(0))
         return _BACKEND
-    if forced is None and getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+    if forced in (None, "mps") and getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
         _BACKEND = Backend("mps", "Apple GPU")
         return _BACKEND
     if forced is None or forced.startswith("dml"):

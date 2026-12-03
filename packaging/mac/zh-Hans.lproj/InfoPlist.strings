@@ -1,0 +1,6 @@
+/* The texts macOS shows when BirdCull first opens a protected folder or a memory card. */
+"NSDesktopFolderUsageDescription" = "BirdCull 需要读取你所选文件夹中的照片，并在你应用更改时移动、重命名这些照片。";
+"NSDocumentsFolderUsageDescription" = "BirdCull 需要读取你所选文件夹中的照片，并在你应用更改时移动、重命名这些照片。";
+"NSDownloadsFolderUsageDescription" = "BirdCull 需要读取你所选文件夹中的照片，并在你应用更改时移动、重命名这些照片。";
+"NSRemovableVolumesUsageDescription" = "BirdCull 需要读取你所选文件夹中的照片，并在你应用更改时移动、重命名这些照片。";
+"NSNetworkVolumesUsageDescription" = "BirdCull 需要读取你所选文件夹中的照片，并在你应用更改时移动、重命名这些照片。";

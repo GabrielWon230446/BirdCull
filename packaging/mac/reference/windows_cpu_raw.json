@@ -1,0 +1,32 @@
+{
+ "A7RM5_S35.ARW": {
+  "status": "unsure",
+  "decision": "skip",
+  "group": null,
+  "keep_dir": null,
+  "pick": false,
+  "eye_ok": null,
+  "bbox": null,
+  "eye": null,
+  "bird_sharp": null,
+  "eye_sharp": null,
+  "eye_conf": null,
+  "species": null,
+  "species_p": null
+ },
+ "Z8_HE.NEF": {
+  "status": "unsure",
+  "decision": "skip",
+  "group": null,
+  "keep_dir": null,
+  "pick": false,
+  "eye_ok": null,
+  "bbox": null,
+  "eye": null,
+  "bird_sharp": null,
+  "eye_sharp": null,
+  "eye_conf": null,
+  "species": null,
+  "species_p": null
+ }
+}

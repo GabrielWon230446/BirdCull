@@ -81,4 +81,4 @@ def test_the_users_marks_win():
     assert core.is_pick(dict(r, pick_mark="pick"))
     assert not core.is_pick(dict(r, pick=True, pick_mark="no"))
     assert not core.is_pick(dict(r, pick=True, decision="delete"))
-    assert core.star_rating(dict(r, pick=True)) == 5 and core.star_rating(r) == 4
+    assert core.star_rating(dict(r, pick=True)) == 5 and core.star_rating(r) == 3

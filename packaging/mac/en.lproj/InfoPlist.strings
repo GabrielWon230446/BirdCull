@@ -1,0 +1,6 @@
+/* The texts macOS shows when BirdCull first opens a protected folder or a memory card. */
+"NSDesktopFolderUsageDescription" = "BirdCull reads the photos in the folders you choose, and moves and renames them when you apply your choices.";
+"NSDocumentsFolderUsageDescription" = "BirdCull reads the photos in the folders you choose, and moves and renames them when you apply your choices.";
+"NSDownloadsFolderUsageDescription" = "BirdCull reads the photos in the folders you choose, and moves and renames them when you apply your choices.";
+"NSRemovableVolumesUsageDescription" = "BirdCull reads the photos in the folders you choose, and moves and renames them when you apply your choices.";
+"NSNetworkVolumesUsageDescription" = "BirdCull reads the photos in the folders you choose, and moves and renames them when you apply your choices.";

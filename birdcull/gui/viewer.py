@@ -1,7 +1,7 @@
 """Full-window photo viewer with overlays (AF point, eye circle, outline).
 
-Red cross = camera focus point, blue circle = eye (only when an eye was
-found), green = subject outline.
+Red frame = the camera's AF frame (a cross when it recorded only a point; shown, never scored),
+blue circle = eye (only when an eye was found), green = subject outline.
 
 Keys (the whole culling pass can be done from the keyboard):
   Left / Right   previous / next photo; past the end of a group it carries on into
@@ -12,8 +12,10 @@ Keys (the whole culling pass can be done from the keyboard):
   W A S D        move the picture while zoomed in
   F              精选 on / off (by hand)
   C              pick this photo to compare; C on a second photo opens both (compare.py)
+  E              set the species of this photo (grouped again when the big view closes)
   O              overlays on / off
-  I              the card with the verdicts on / off
+  I              the photo information panel on / off: the same panel as the review page's (detail.py), with
+                 the head at 100% next to the group's sharpest frame; the choice is remembered
   P              highlight where the picture is in focus, estimated from the image (sharpmap.py)
   Space          back to the thumbnails (Space also opens the viewer; Esc closes as a fallback)
 Zoom level and position stay the same from photo to photo inside a group, so the
@@ -35,24 +37,72 @@ PAN_STEP = 0.15                # W/A/S/D move the view by this share of the wind
 BORDER = 14                    # px of the translucent keep (green) / delete (red) frame
 
 
-def sharpness_overlay(rgb, color=(255, 214, 0)):
+def sharpness_overlay(rgb, bbox=None, color=(255, 214, 0)):
     """Where the picture is in focus, as a translucent RGBA QImage (draw it scaled over the photo), or
     None when nothing is clearly sharp. Measures how blurred each edge is, not how strong it is
-    (sharpmap.py), so a soft high-contrast outline does not light up."""
-    from ..sharpmap import focus_mask, work_copy
-    small = work_copy(rgb)
-    mask = focus_mask(small)
+    (sharpmap.py), so a soft high-contrast outline does not light up. With the subject's box its
+    neighbourhood is measured again at full resolution (sharpmap.overlay_mask): pass the full-size picture.
+    Filled yellow with a dark rim, so it also shows on yellow flowers and thin twigs against the sky."""
+    import cv2
+    from ..sharpmap import overlay_mask
+    mask = overlay_mask(rgb, bbox)
     if mask is None:
         return None
     h, w = mask.shape
+    rim = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     a = np.zeros((h, w, 4), np.uint8)
-    a[mask] = (*color, 170)
+    a[rim & ~mask] = (20, 20, 20, 200)
+    a[mask] = (*color, 165)
     return QImage(a.data, w, h, 4 * w, QImage.Format_RGBA8888).copy()
 
 
+def draw_af(p, r, t, pen=2.5, cross=14):
+    """The camera's AF frame on the photo drawn into rect t: a frame as big as the one the camera used
+    (corner marks, like the viewfinder's), or a cross when it recorded only the point. Red; orange when
+    the camera itself reported it out of focus. Only shown: it never counts in the ranking."""
+    f = r.get("focus")
+    if not f:
+        return
+    col = QColor(255, 77, 77) if f.get("ok", True) else QColor(255, 160, 40)
+    c = QPointF(t.x() + f["x"] * t.width(), t.y() + f["y"] * t.height())
+    p.save()
+    p.setBrush(Qt.NoBrush)
+    if f.get("w") and f.get("h"):
+        hw, hh = max(f["w"] * t.width() / 2, 6), max(f["h"] * t.height() / 2, 6)
+        k = min(hw, hh) * 0.45  # length of the corner marks
+        p.setPen(QPen(QColor(0, 0, 0, 110), pen + 2))  # a dark halo: visible on a white sky too
+        for halo in (True, False):
+            if not halo:
+                p.setPen(QPen(col, pen))
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    q = c + QPointF(sx * hw, sy * hh)
+                    p.drawLine(q, q - QPointF(sx * k, 0))
+                    p.drawLine(q, q - QPointF(0, sy * k))
+        p.setPen(QPen(col, 1))
+        p.drawRect(QRectF(c.x() - hw, c.y() - hh, 2 * hw, 2 * hh))
+    else:
+        p.setPen(QPen(col, pen))
+        p.drawLine(c + QPointF(-cross, 0), c + QPointF(cross, 0))
+        p.drawLine(c + QPointF(0, -cross), c + QPointF(0, cross))
+    p.restore()
+
+
+def peak_pill(p, x, y, state, h=26):
+    """The in-focus highlight's state (P) as a pill on a top bar; returns its width (0 when P is off)."""
+    if not state:
+        return 0
+    from .info import font
+    from .review import _pill
+    text = {"busy": tr("合焦区域 · 计算中…"), "on": tr("合焦区域"), "none": tr("未找到明显合焦的区域")}[state]
+    bg = QColor(255, 214, 0) if state == "on" else QColor(255, 214, 0, 120) if state == "busy" else QColor(90, 90, 90, 220)
+    ink = QColor(40, 32, 0) if state != "none" else QColor(240, 240, 240)
+    return _pill(p, x, y, text, bg, ink, font(13, bold=True), h=h) + 6
+
+
 def qimage_rgb(img: QImage, max_side=2400):
-    """A downscaled numpy RGB copy of a QImage (for sharpness_overlay)."""
-    small = img.scaled(max_side, max_side, Qt.KeepAspectRatio, Qt.SmoothTransformation)         if max(img.width(), img.height()) > max_side else img
+    """A numpy RGB copy of a QImage, downscaled to max_side (None: full size)."""
+    small = img.scaled(max_side, max_side, Qt.KeepAspectRatio, Qt.SmoothTransformation)         if max_side and max(img.width(), img.height()) > max_side else img
     small = small.convertToFormat(QImage.Format_RGB888)
     w, h, bpl = small.width(), small.height(), small.bytesPerLine()
     buf = np.frombuffer(small.constBits(), np.uint8, count=bpl * h).reshape(h, bpl)
@@ -90,11 +140,13 @@ class Canvas(QWidget):
         self.overlay = True
         self.preview = False  # live view while analysing: bird box, no zoom label, no decision frame
         self.peak = None      # sharpness_overlay() of the current photo, drawn when set
+        self.peak_state = None  # P: None (off), "busy", "on" or "none" (nothing clearly sharp), shown on the top bar
         self.center = QPointF(0.5, 0.5)  # view centre in image fractions (zoomed in)
         self._drag = None
         self.where_text = ""   # top right: group and place in it
         self.group = []        # the shown photo's group (for "本组最大")
-        self.show_info = True  # I: the card with the verdicts
+        self.show_info = True  # (compare.Pane: I, its card with the verdicts)
+        self.panel_open = False  # the big view's information panel is shown: no camera bar along the bottom
         self.marked = None     # record -> True when it is the photo picked (C) to compare with another
         self.setMouseTracking(True)
 
@@ -112,7 +164,11 @@ class Canvas(QWidget):
         if r.get("focus"):
             return QPointF(r["focus"]["x"], r["focus"]["y"])
         b = r.get("bbox")
-        return QPointF((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) if b else QPointF(0.5, 0.5)
+        if b:
+            return QPointF((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        from ..analyze import frame_spot
+        s = frame_spot(r)  # a frame without a subject: its sharpest spot (none in a plain sky)
+        return QPointF(s[0], s[1]) if s else QPointF(0.5, 0.5)
 
     def fit_scale(self):
         if self.img is None:
@@ -123,7 +179,22 @@ class Canvas(QWidget):
         if self.scale is None and s is not None:
             self.center = self.zoom_target()
         self.scale = s
+        if s is not None and self.img is not None:
+            self.center = self._view_centre()
         self.update()
+
+    def _view_centre(self, x=None, y=None):
+        """The view centre (image fractions; default the stored one) kept where the zoomed photo covers the
+        whole window: a target near the photo's edge (an eye at the border) shows that part of the photo
+        against the window's edge, not the middle of the window with black beyond the photo. A side of the
+        photo smaller than the window at this zoom stays centred."""
+        x = self.center.x() if x is None else x
+        y = self.center.y() if y is None else y
+        s = self.scale / self.devicePixelRatioF()
+        hx = self.width() / (self.img.width() * s) / 2   # half the window, in fractions of the photo
+        hy = self.height() / (self.img.height() * s) / 2
+        return QPointF(0.5 if hx >= 0.5 else min(max(x, hx), 1 - hx),
+                       0.5 if hy >= 0.5 else min(max(y, hy), 1 - hy))
 
     def toggle_full(self):
         self.set_scale(1.0 if self.scale is None else None)
@@ -144,9 +215,9 @@ class Canvas(QWidget):
         if self.scale is None or self.img is None:
             return
         s = self.scale / self.devicePixelRatioF()
-        x = self.center.x() + dx * PAN_STEP * self.width() / (self.img.width() * s)
-        y = self.center.y() + dy * PAN_STEP * self.height() / (self.img.height() * s)
-        self.center = QPointF(min(max(x, 0.0), 1.0), min(max(y, 0.0), 1.0))
+        c = self._view_centre()  # from where the view is (the window may have changed since)
+        self.center = self._view_centre(c.x() + dx * PAN_STEP * self.width() / (self.img.width() * s),
+                                        c.y() + dy * PAN_STEP * self.height() / (self.img.height() * s))
         self.update()
 
     def _target_rect(self):
@@ -156,8 +227,8 @@ class Canvas(QWidget):
             w, h = iw * s, ih * s
             return QRectF((self.width() - w) / 2, (self.height() - h) / 2, w, h)
         s = self.scale / self.devicePixelRatioF()
-        return QRectF(self.width() / 2 - self.center.x() * iw * s, self.height() / 2 - self.center.y() * ih * s,
-                      iw * s, ih * s)
+        c = self._view_centre()  # another photo or a narrower window (the panel) since the centre was set
+        return QRectF(self.width() / 2 - c.x() * iw * s, self.height() / 2 - c.y() * ih * s, iw * s, ih * s)
 
     def zoom_to(self, s, pos):
         """Zoom to s image pixels per screen pixel (None or below fit: fit the window), keeping the image
@@ -174,8 +245,8 @@ class Canvas(QWidget):
         k = s / self.devicePixelRatioF()
         cx = fx - (pos.x() - self.width() / 2) / (self.img.width() * k)
         cy = fy - (pos.y() - self.height() / 2) / (self.img.height() * k)
-        self.center = QPointF(min(max(cx, 0.0), 1.0), min(max(cy, 0.0), 1.0))
         self.scale = s
+        self.center = self._view_centre(cx, cy)
         self.update()
 
     def zoom_at(self, factor, pos):
@@ -188,8 +259,8 @@ class Canvas(QWidget):
         if self.scale is None or self.img is None:
             return
         k = self.scale / self.devicePixelRatioF()
-        self.center = QPointF(min(max(self.center.x() - dx / (self.img.width() * k), 0.0), 1.0),
-                              min(max(self.center.y() - dy / (self.img.height() * k), 0.0), 1.0))
+        c = self._view_centre()
+        self.center = self._view_centre(c.x() - dx / (self.img.width() * k), c.y() - dy / (self.img.height() * k))
         self.update()
 
     def paintEvent(self, _):
@@ -242,17 +313,13 @@ class Canvas(QWidget):
                 rad = r["head"][2] * t.width()
                 p.setPen(QPen(QColor(74, 163, 255), 2.5))
                 p.drawEllipse(c, rad, rad)
-            if r.get("focus"):
-                c = pt(r["focus"]["x"], r["focus"]["y"])
-                col = QColor(255, 77, 77) if r["focus"].get("ok", True) else QColor(255, 160, 40)
-                p.setPen(QPen(col, 2.5))
-                s = 14
-                p.drawLine(c + QPointF(-s, 0), c + QPointF(s, 0))
-                p.drawLine(c + QPointF(0, -s), c + QPointF(0, s))
+            draw_af(p, r, t)
         return r
 
-    KEYS = (("←  →", "换张"), ("Enter", "留"), ("X", "删"), ("F", "精选"), ("C", "对比"), ("Z", "适合窗口 / 100%"),
-            ("+  −", "缩放"), ("W A S D", "移动"), ("P", "合焦区域"), ("O", "标记"), ("I", "信息"), ("空格", "关闭"))
+    KEYS = (("←  →", "换张"), ("Enter", "留"), ("X", "删"), ("F", "精选"), ("E", "改鸟种"), ("C", "对比"), ("Z", "适合窗口 / 100%"),
+            ("+  −", "缩放"), ("W A S D", "移动"), ("P", "合焦区域"), ("O", "标记"), ("I", "信息面板"), ("空格", "关闭"))
+
+    DROP = ("O", "W A S D", "+  −", "P", "C", "E", "Z", "F", "←  →")  # dropped in this order when space runs out
 
     def _key_line(self, p, W, bw):
         """Every key of the big view in one translucent line across the top; returns its height."""
@@ -271,8 +338,14 @@ class Canvas(QWidget):
             items.append((k, label, kw, p.fontMetrics().horizontalAdvance(label)))
         gap = 18
         total = sum(kw + 6 + lw for _, _, kw, lw in items) + gap * (len(items) - 1)
-        while items and total > W - 2 * bw - 24:  # a narrow window drops the last ones (空格 last of all)
-            k, label, kw, lw = items.pop(-2 if len(items) > 1 else -1)
+        # a narrow window (or one with the information panel open) drops the least needed first; I and 空格 stay
+        drop = [tr(k) for k in self.DROP]
+        while items and total > W - 2 * bw - 24:
+            keys = [it[0] for it in items]
+            while drop and drop[0] not in keys:
+                drop.pop(0)
+            i = keys.index(drop.pop(0)) if drop else (len(items) - 2 if len(items) > 1 else 0)
+            k, label, kw, lw = items.pop(i)
             total -= kw + 6 + lw + gap
         x = (W - total) / 2
         for k, label, kw, lw in items:
@@ -291,12 +364,11 @@ class Canvas(QWidget):
 
     def _chrome(self, p, W, H, bw, col):
         """Key line (every key, one translucent line at the very top), top bar (decision, 精选, file, species,
-        place in the group), bottom bar (camera, lens, exposure) and, with I, the card with the verdicts."""
+        place in the group) and, while the information panel is closed, the bottom bar (camera, lens, exposure)."""
         from PySide6.QtGui import QLinearGradient
         from ..core import is_pick
-        from .info import (GOLD, bird_area, camera_line, expo_verdict, exposure_parts, focus_text, font,
-                           sharp_verdict, size_word, why_text)
-        from .review import _chip, _pill, badge_text, is_manual, species_text
+        from .info import GOLD, exposure_parts, font
+        from .review import _pill, badge_text, is_manual, species_text
         r = self.rec or {}
         top = bw + self._key_line(p, W, bw)
         # top bar
@@ -314,6 +386,7 @@ class Canvas(QWidget):
         if self.marked is not None and self.marked(r):  # picked with C as the first photo of a comparison
             from .info import CURSOR
             x += _pill(p, x, y, tr("已选为对比"), CURSOR, QColor(255, 255, 255), font(13, bold=True), h=26) + 6
+        x += peak_pill(p, x, y, self.peak_state)
         p.setFont(font(15, bold=True))
         p.setPen(QColor(245, 245, 245))
         name = r.get("path", "").rsplit("/", 1)[-1]
@@ -332,6 +405,8 @@ class Canvas(QWidget):
         p.drawRoundedRect(QRectF(bw + 14, top + 48, zw, 22), 4, 4)
         p.setPen(QColor(220, 220, 220))
         p.drawText(QRectF(bw + 14, top + 48, zw, 22), Qt.AlignCenter, zt)
+        if self.panel_open:  # the panel shows the camera, lens, exposure and the verdicts
+            return
         # bottom bar
         g = QLinearGradient(0, H - bw - 96, 0, H - bw)
         g.setColorAt(0, QColor(0, 0, 0, 0))
@@ -359,80 +434,17 @@ class Canvas(QWidget):
             p.setPen(QColor(165, 165, 165))
             p.drawText(QRectF(x + 8, y + 4, 200, 22), Qt.AlignLeft | Qt.AlignVCenter,
                        _t.strftime("%Y-%m-%d %H:%M:%S", _t.localtime(r["time"])))
-        # info card (I)
-        if not self.show_info or r.get("status") not in ("bird", "subject") or r.get("decision") not in ("keep", "delete"):
-            return
-        group = [m for m in self.group if m.get("status") == r.get("status")] or [r]
-        rows = []
-        sw, sl = sharp_verdict(r)
-        rows.append((tr("清晰度"), sw, sl, ""))
-        if r.get("status") == "bird":
-            rows.append((tr("对焦点"), focus_text(r), None, ""))
-            rows.append((tr("眼部"), tr("已识别 · 置信度 {p}%", p=f"{r.get('eye_vis', 0) * 100:.0f}") if r.get("eye_ok")
-                         else tr("未识别"), None, ""))
-        xw, xl = expo_verdict(r)
-        rows.append((tr("曝光"), xw, xl, tr("高光溢出 {o}% · 暗部缺失 {u}%", o=f"{r.get('over', 0) * 100:.1f}",
-                                              u=f"{r.get('under', 0) * 100:.1f}")))
-        a = bird_area(r)
-        big = max(bird_area(m) for m in group)
-        rows.append((tr("鸟身占比") if r.get("status") == "bird" else tr("主体占比"),
-                     f"{a * 100:.1f}% · {size_word(a)}", None,
-                     tr("本组最大 {p}%", p=f"{big * 100:.1f}") if len(group) > 1 else ""))
-        why = why_text(r) if r.get("decision") == "delete" else ""
-        cw, x0, y0 = 320, W - bw - 16 - 320, top + 82
-        lh = 26
-        why_h = 0
-        if why:
-            from PySide6.QtCore import QRect
-            p.setFont(font(12))
-            why_h = p.fontMetrics().boundingRect(QRect(0, 0, cw - 32, 2000), Qt.TextWordWrap, why).height() + 30
-        ch = 52 + lh * len(rows) + why_h
-        p.setPen(QPen(QColor(255, 255, 255, 30), 1))
-        p.setBrush(QColor(30, 30, 30, 232))
-        p.drawRoundedRect(QRectF(x0, y0, cw, ch), 8, 8)
-        p.setFont(font(14, bold=True))
-        p.setPen(QColor(245, 245, 245))
-        head = tr("组内 #{k} / {n}", k=r.get("rank"), n=len(self.group)) if r.get("rank") else ""
-        p.drawText(QRectF(x0 + 16, y0 + 12, cw - 32, 22), Qt.AlignLeft | Qt.AlignVCenter, head)
-        p.setFont(font(12))
-        p.setPen(QColor(160, 160, 160))
-        p.drawText(QRectF(x0 + 16, y0 + 12, cw - 32, 22), Qt.AlignRight | Qt.AlignVCenter,
-                   tr("排名分 {s}", s=f"{r.get('score', 0):.2f}"))
-        yy = y0 + 44
-        for label, value, level, sub in rows:
-            p.setFont(font(12))
-            p.setPen(QColor(155, 155, 155))
-            p.drawText(QRectF(x0 + 16, yy, 70, 22), Qt.AlignLeft | Qt.AlignVCenter, label)
-            if level:
-                vx = x0 + 90 + _chip(p, x0 + 90, yy + 1, value, level, True, font(12)) + 6
-            else:
-                p.setFont(font(12.5))
-                p.setPen(QColor(225, 225, 225))
-                p.drawText(QRectF(x0 + 90, yy, cw - 100, 22), Qt.AlignLeft | Qt.AlignVCenter, value)
-                vx = x0 + 90 + p.fontMetrics().horizontalAdvance(value) + 8
-            if sub:
-                p.setFont(font(11.5))
-                p.setPen(QColor(150, 150, 150))
-                p.drawText(QRectF(vx, yy, x0 + cw - 12 - vx, 22), Qt.AlignLeft | Qt.AlignVCenter, sub)
-            yy += lh
-        if why:
-            p.setFont(font(12, bold=True))
-            p.setPen(QColor(255, 180, 178))
-            p.drawText(QRectF(x0 + 16, yy + 2, cw - 32, 20), Qt.AlignLeft | Qt.AlignVCenter, tr("为什么删"))
-            p.setFont(font(12))
-            p.setPen(QColor(210, 210, 210))
-            p.drawText(QRectF(x0 + 16, yy + 22, cw - 32, ch - (yy + 22 - y0) - 8), Qt.TextWordWrap | Qt.AlignTop, why)
 
     def mousePressEvent(self, e):
-        if self.scale is not None and e.button() == Qt.LeftButton:
-            self._drag = (e.position(), QPointF(self.center))
+        if self.scale is not None and self.img is not None and e.button() == Qt.LeftButton:
+            self._drag = (e.position(), self._view_centre())
 
     def mouseMoveEvent(self, e):
         if self._drag and self.img is not None and self.scale is not None:
             d = e.position() - self._drag[0]
             s = self.scale / self.devicePixelRatioF()
-            self.center = QPointF(self._drag[1].x() - d.x() / (self.img.width() * s),
-                                  self._drag[1].y() - d.y() / (self.img.height() * s))
+            self.center = self._view_centre(self._drag[1].x() - d.x() / (self.img.width() * s),
+                                            self._drag[1].y() - d.y() / (self.img.height() * s))
             self.update()
 
     def mouseReleaseEvent(self, e):
@@ -443,6 +455,22 @@ class Canvas(QWidget):
 
 
 _JOBS = set()  # running background overlay computations
+
+
+def _setting(key, default):
+    try:
+        from .compare import _settings
+        return str(_settings().value(key, default))
+    except Exception:
+        return default
+
+
+def _set_setting(key, value):
+    try:
+        from .compare import _settings
+        _settings().setValue(key, value)
+    except Exception:
+        pass
 
 
 class Viewer(QDialog):
@@ -459,6 +487,7 @@ class Viewer(QDialog):
         self.root, self.items, self.i, self.label_fn = root, items, index, label_fn
         self.short_label = short_label
         self.compare_fn = None  # C: record -> "marked" / "unmarked" / "opened" (the review page's compare_key)
+        self.species_fn = None  # E: record -> True when its species was changed (the review page's species_key)
         self.peaking = False  # P: highlight the sharpest parts of the picture
         self.group_label = group_label or (lambda g: tr("第 {n} 组", n=g + 1))
         # position of each photo inside its group, and the group's size
@@ -469,6 +498,14 @@ class Viewer(QDialog):
         self.setWindowTitle("BirdCull")
         self.setWindowFlag(Qt.WindowMaximizeButtonHint, True)
         self.canvas = Canvas(self)
+        # I: the review page's information panel (detail.py), for which this view is the host
+        from .detail import DetailPanel, EdgeHandle
+        self.cache = getattr(parent, "cache", None)
+        self.by_id = getattr(parent, "by_id", {}) or {}
+        self.handle = EdgeHandle(self)
+        self.handle.clicked.connect(self.toggle_panel)
+        self.panel = DetailPanel(self, viewer=True)
+        self._panel_on = _setting("viewer_panel", "true") != "false"
         self.toast = QLabel(self)
         self.toast.setAlignment(Qt.AlignCenter)
         self.toast.setStyleSheet("QLabel{background: rgba(0,0,0,175); color: white; border-radius: 10px;"
@@ -479,12 +516,38 @@ class Viewer(QDialog):
         self.show_current()
 
     def resizeEvent(self, e):
-        self.canvas.setGeometry(0, 0, self.width(), self.height())
+        self._layout()
+
+    def _layout(self):
+        """Photo on the left, the edge tab, and the information panel on the right while it is open."""
+        from .detail import PANEL_W
+        W, H, hw = self.width(), self.height(), self.handle.width()
+        pw = PANEL_W if self._panel_on else 0
+        self.canvas.setGeometry(0, 0, max(W - pw - hw, 100), H)
+        self.handle.setGeometry(W - pw - hw, 0, hw, H)
+        self.panel.setGeometry(W - pw, 0, pw, H)
+        self.panel.setVisible(self._panel_on)
+        self.handle.set_open(self._panel_on)
+        self.canvas.panel_open = self._panel_on
         self._place_toast()
+
+    def toggle_panel(self):
+        """I / the edge tab: the information panel on or off (remembered for the next big view)."""
+        self._panel_on = not self._panel_on
+        _set_setting("viewer_panel", "true" if self._panel_on else "false")
+        self._layout()
+        self._show_panel()
+        self.canvas.update()
+        self.setFocus()
+
+    def _show_panel(self):
+        if self._panel_on:
+            r, g = self.items[self.i]
+            self.panel.show_rec(r, self.canvas.group)
 
     def _place_toast(self):
         self.toast.adjustSize()
-        self.toast.move((self.width() - self.toast.width()) // 2, 96)  # below the key line and top bar
+        self.toast.move((self.canvas.width() - self.toast.width()) // 2, 96)  # below the key line and top bar
 
     def say(self, text):
         self.toast.setText(text)
@@ -512,25 +575,29 @@ class Viewer(QDialog):
         self.canvas.where_text = short + " · " + tr("第 {i} / {n} 张", i=self.pos[self.i] + 1, n=self.size_of[g])
         self.canvas.group = [rec for rec, gg in self.items if gg == g]
         self.canvas.set_photo(img, r, recenter)
+        self._show_panel()
         self._refresh_peak()
         self.setWindowTitle(f"{self.group_label(g)}   {self.pos[self.i] + 1}/{self.size_of[g]}   "
                             f"{r['path']}   {self.label_fn(r)}")
 
     def _refresh_peak(self):
-        """Compute the in-focus highlight off the UI thread (~0.3 s) and draw it when it is ready,
-        if the same photo is still shown and P is still on."""
+        """Compute the in-focus highlight off the UI thread (about half a second) and draw it when it is
+        ready, if the same photo is still shown and P is still on; the top bar says it is on its way."""
         self.canvas.peak = None
+        self.canvas.peak_state = "busy" if self.peaking and self.canvas.img is not None else None
         self.canvas.update()
         if not self.peaking or self.canvas.img is None:
             return
         from .workers import TaskWorker
         img, i = self.canvas.img, self.i
-        job = TaskWorker(lambda: sharpness_overlay(qimage_rgb(img)))
+        bbox = (self.canvas.rec or {}).get("bbox")
+        job = TaskWorker(lambda: sharpness_overlay(qimage_rgb(img, None), bbox))
         _JOBS.add(job)  # keep the thread object alive until it finishes, even if the viewer closes
 
         def done(peak):
             if self.peaking and self.i == i and self.canvas.img is img:
                 self.canvas.peak = peak
+                self.canvas.peak_state = "on" if peak is not None else "none"
                 self.canvas.update()
                 if peak is None:
                     self.say(tr("画面里找不到明显合焦的地方"))
@@ -550,6 +617,51 @@ class Viewer(QDialog):
             g = self.items[j][1]
             self.say((tr("进入{g}") if d > 0 else tr("回到{g}")).format(g=self.group_label(g)))
 
+    # ---------- what the keys and the information panel's buttons do (the panel's host interface) ----------
+    def decide_cur(self, d):
+        """Enter / X, or the panel's 留 / 删: decide the shown photo, then the next one."""
+        r = self.current()
+        if r.get("decision") in ("keep", "delete"):
+            self.decide.emit(r, d)
+            if self.i < len(self.items) - 1:
+                self.step(1)
+            else:
+                self.show_current()
+        self.setFocus()
+
+    def toggle_pick(self, rec=None):
+        """F, or the panel's heart: 精选 on / off for the shown photo."""
+        self.pick.emit(self.current())
+        self.canvas.update()
+        self._show_panel()
+        self.setFocus()
+
+    def compare_key(self, rec=None):
+        """C, or the panel's button: pick this photo to compare, or compare it with the one picked."""
+        if self.compare_fn is None:
+            return None
+        what = self.compare_fn(self.current())
+        if what == "marked":
+            self.say(tr("已选为第一张对比照片 · 换到另一张后按 C 开始对比"))
+        elif what == "unmarked":
+            self.say(tr("已取消对比选择"))
+        self.canvas.update()  # the comparison may have changed decisions
+        self._show_panel()
+        self.setFocus()
+        return what
+
+    def species_key(self, recs=None):
+        """E, or the panel's pencil: set the species of the shown photo (grouped again when the big view closes)."""
+        if self.species_fn is None:
+            return False
+        done = self.species_fn(self.current())
+        if done:
+            self.say(tr("鸟种已更正 · 关闭大图后重新分组"))
+        self.canvas.update()
+        self._show_panel()
+        self.setFocus()
+        return done
+
     def keyPressEvent(self, e):
         k = e.key()
         pan = {Qt.Key_W: (0, -1), Qt.Key_S: (0, 1), Qt.Key_A: (-1, 0), Qt.Key_D: (1, 0)}
@@ -558,13 +670,7 @@ class Viewer(QDialog):
         elif k == Qt.Key_Left:
             self.step(-1)
         elif k in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_X):
-            r = self.current()
-            if r.get("decision") in ("keep", "delete"):
-                self.decide.emit(r, "delete" if k == Qt.Key_X else "keep")
-                if self.i < len(self.items) - 1:
-                    self.step(1)
-                else:
-                    self.show_current()
+            self.decide_cur("delete" if k == Qt.Key_X else "keep")
         elif k in pan:
             self.canvas.pan(*pan[k])
         elif k == Qt.Key_Z:
@@ -574,21 +680,16 @@ class Viewer(QDialog):
         elif k in (Qt.Key_Minus, Qt.Key_Underscore):
             self.canvas.zoom_step(-1)
         elif k == Qt.Key_F:
-            self.pick.emit(self.current())
-            self.canvas.update()
-        elif k == Qt.Key_C and self.compare_fn is not None:
-            what = self.compare_fn(self.current())
-            if what == "marked":
-                self.say(tr("已选为第一张对比照片 · 换到另一张后按 C 开始对比"))
-            elif what == "unmarked":
-                self.say(tr("已取消对比选择"))
-            self.canvas.update()  # the comparison may have changed decisions
+            self.toggle_pick()
+        elif k == Qt.Key_C:
+            self.compare_key()
+        elif k == Qt.Key_E:
+            self.species_key()
         elif k == Qt.Key_O:
             self.canvas.overlay = not self.canvas.overlay
             self.canvas.update()
         elif k == Qt.Key_I:
-            self.canvas.show_info = not self.canvas.show_info
-            self.canvas.update()
+            self.toggle_panel()
         elif k == Qt.Key_P:
             self.peaking = not self.peaking
             self._refresh_peak()

@@ -1,2 +1,5 @@
 *.sh text eol=lf
 eyemodel/exclude.txt text eol=lf
+*.yml text eol=lf
+*.strings text eol=lf
+*.icns binary

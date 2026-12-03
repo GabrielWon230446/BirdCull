@@ -4,7 +4,9 @@
   models/birdtrace_fastvit_ma36_10k.safetensors  BirdTrace species model (warden123, CC BY-NC 4.0),
   models/birdtrace_classes.json                  its class list (used to build data/species),
   models/birdtrace_THIRD_PARTY_NOTICES.txt       and its upstream licence notices
-  exiftool/                                      ExifTool for Windows (Phil Harvey), current release
+  exiftool/                                      ExifTool (Phil Harvey), current release: the Windows
+                                                 package, or on macOS / Linux the Perl distribution
+                                                 (the exiftool script and its lib/)
 
 Every model file is checked against the SHA-256 its publisher lists; ExifTool against the checksums
 exiftool.org publishes for the release. --from DIR uses a local copy instead of downloading, but only
@@ -18,6 +20,7 @@ import os
 import re
 import shutil
 import sys
+import tarfile
 import tempfile
 import urllib.request
 import zipfile
@@ -106,17 +109,16 @@ def get_file(name, src_dir, force, log):
 
 
 def get_exiftool(force, log):
-    """The current Windows release from exiftool.org, checked against its published SHA-256."""
-    if (EXIFTOOL_DIR / "exiftool.exe").exists() and not force:
+    """The current release from exiftool.org, checked against its published SHA-256: the Windows package
+    on Windows, the Perl distribution elsewhere (macOS has Perl built in)."""
+    exe = EXIFTOOL_DIR / ("exiftool.exe" if os.name == "nt" else "exiftool")
+    if exe.exists() and not force:
         log("exiftool: already here")
         return True
-    if os.name != "nt":
-        log("exiftool: not Windows - install ExifTool with your package manager (it is then found on PATH)")
-        return shutil.which("exiftool") is not None
     with urllib.request.urlopen(urllib.request.Request(EXIFTOOL_SITE + "ver.txt",
                                                        headers={"User-Agent": "BirdCull-setup"}), timeout=30) as r:
         ver = r.read().decode("ascii", "replace").strip()
-    name = f"exiftool-{ver}_64.zip"
+    name = f"exiftool-{ver}_64.zip" if os.name == "nt" else f"Image-ExifTool-{ver}.tar.gz"
     with urllib.request.urlopen(urllib.request.Request(EXIFTOOL_SITE + "checksums.txt",
                                                        headers={"User-Agent": "BirdCull-setup"}), timeout=30) as r:
         sums = r.read().decode("utf-8", "replace")
@@ -145,6 +147,8 @@ def get_exiftool(force, log):
         if not z.exists() or sha256(z) != want:
             log("exiftool: checksum mismatch, not installed")
             return False
+        if os.name != "nt":
+            return _install_perl_exiftool(z, ver, log)
         with zipfile.ZipFile(z) as zf:
             members = zf.namelist()
             exe = next((m for m in members if m.endswith("exiftool(-k).exe")), None)
@@ -167,6 +171,34 @@ def get_exiftool(force, log):
                 out.parent.mkdir(parents=True, exist_ok=True)
                 with zf.open(m) as src, open(out, "wb") as dst:
                     shutil.copyfileobj(src, dst)
+    log(f"exiftool {ver}: installed in {EXIFTOOL_DIR}")
+    return True
+
+
+def _install_perl_exiftool(tgz, ver, log):
+    """Image-ExifTool-<ver>.tar.gz -> exiftool/exiftool (the script, made executable), exiftool/lib/ and the
+    README (its licence: the same terms as Perl itself). Regular files only, nothing outside its folder."""
+    base = f"Image-ExifTool-{ver}/"
+    with tarfile.open(tgz, "r:gz") as tf:
+        members = [m for m in tf.getmembers() if m.isfile() and m.name.startswith(base)]
+        names = {m.name[len(base):] for m in members}
+        if "exiftool" not in names or not any(n.startswith("lib/") for n in names):
+            log("exiftool: unexpected archive layout, not installed")
+            return False
+        if EXIFTOOL_DIR.exists():
+            shutil.rmtree(EXIFTOOL_DIR)
+        EXIFTOOL_DIR.mkdir(parents=True)
+        for m in members:
+            rel = m.name[len(base):]
+            if not (rel in ("exiftool", "README") or rel.startswith("lib/")):
+                continue
+            if ".." in Path(rel).parts or Path(rel).is_absolute():
+                continue
+            out = EXIFTOOL_DIR / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with tf.extractfile(m) as src, open(out, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+    (EXIFTOOL_DIR / "exiftool").chmod(0o755)
     log(f"exiftool {ver}: installed in {EXIFTOOL_DIR}")
     return True
 

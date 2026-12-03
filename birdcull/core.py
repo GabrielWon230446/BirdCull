@@ -16,11 +16,27 @@ from .files import new_batch
 from .files import restore_superpicky as restore_superpicky_files
 from .grouping import DEFAULTS, build_groups
 
-# grouping tolerance is fixed (grouping.DEFAULTS); region = "auto" / "" / eBird code; species_folders:
-# 应用更改 puts kept birds of a known species into a folder named after it; ratings: 应用更改 also writes
-# star ratings for Lightroom (ratings.py)
-USER_PARAMS = ("cull_mode", "keep_ratio", "min_keep", "region", "species_folders", "folder_lang", "ratings")
+# grouping tolerance is fixed (grouping.DEFAULTS); region = "auto" / "" / eBird code; folders: how 应用更改
+# sorts the files (FOLDER_MODES; older folders saved species_folders True / False instead); ratings: 应用更改
+# also writes the XMP information for Lightroom: stars, the reject flag, species and conclusion keywords (ratings.py)
+USER_PARAMS = ("cull_mode", "keep_ratio", "min_keep", "region", "species_folders", "folders", "folder_lang", "ratings")
 NONBIRD_STATUSES = ("not_bird", "other_subject")
+# How 应用更改 sorts the files (the user's choice, 2026-12-01; Lightroom users often keep every file in place):
+#   none           nothing is moved, the XMP information is all there is (photos already in Lightroom stay found)
+#   trash          only photos to delete go to _待删; everything kept stays where it is
+#   species        _待删, _非鸟, and kept birds of a known species into a folder named after it (鸟群 for flocks)
+#   stars          _待删, _非鸟, and kept birds into 5星_精选 / 3星_保留
+#   species_stars  as species, with 5星_精选 / 3星_保留 inside each species folder (birds of unknown species stay)
+FOLDER_MODES = ("none", "trash", "species", "stars", "species_stars")
+STAR_FOLDERS = {"zh": {5: "5星_精选", 3: "3星_保留"}, "en": {5: "5-star picks", 3: "3-star keepers"}}
+
+
+def folder_mode(p) -> str:
+    """The folder mode of a folder's parameters; older folders only had species_folders (on: species, off: trash)."""
+    m = (p or {}).get("folders")
+    if m in FOLDER_MODES:
+        return m
+    return "species" if (p or {}).get("species_folders", True) else "trash"
 PICK_TAG = "_精选"
 PICK_TAGS = {"zh": "_精选", "en": "_pick"}  # by the folder's naming language (folder_lang)
 # 精选 is decided within each group (grouping.mark_picks; until 2026-11-28 a fixed threshold). It also
@@ -240,6 +256,24 @@ def scan(root: Path, cache: Path, model_dir=None, recursive=True, log=print, sou
                 if done % 200 == 0 or done == len(need):
                     save_features(cache, feats)
 
+    # frames without a subject analysed before they were measured (analyze.measure_frame): only that
+    from .analyze import needs_frame
+    frames = [r for r in records if needs_frame(r) and (root / moved_dir(r) / r["path"]).exists()]
+    if frames:
+        from .analyze import iter_decoded, measure_frame
+        log(tr("补充分析：{n} 张无主体或无法确定的照片，测量画面清晰度", n=len(frames)))
+        by_file = {str(root / moved_dir(r) / r["path"]): r for r in frames}
+        t0 = time.time()
+        for done, (jpg, _, _, rgb, err) in enumerate(iter_decoded([(Path(f), []) for f in by_file]), 1):
+            if not err:
+                measure_frame(by_file[str(jpg)], rgb)
+            if progress:
+                progress(done, len(frames))
+            if done % 50 == 0 or done == len(frames):
+                log(tr("  画面清晰度 {done}/{total}  {rate} 张/秒", done=done, total=len(frames),
+                       rate=f"{done / max(time.time() - t0, 1e-6):.1f}"))
+                _save_json(cache / "analysis.json", records)
+
     from .focus import read_focus_points
     read_focus_points(root, records, model_dir, log)
 
@@ -269,6 +303,7 @@ def regroup(root: Path, cache: Path, params=None):
     user.update({k: v for k, v in (params or {}).items() if v is not None and k in USER_PARAMS})
     _save_json(cache / "params.json", user)
     p = dict(DEFAULTS, **user)
+    p["folders"] = folder_mode(user)
     p["folder_lang"] = folder_lang(root, user, records)
     # species within the chosen region (from BirdTrace's stored outputs: no re-analysis)
     from . import species
@@ -291,27 +326,18 @@ def regroup(root: Path, cache: Path, params=None):
         else:
             r.pop("cand_sp", None)
     species.set_custom_names(apply_species_edits(records, _load_json(cache / SPECIES_EDITS, {})))
+    _apply_species_marks(records, _load_json(cache / SPECIES_MARKS, {}))
     groups = build_groups(records, p, cache_dir=cache, edits=_load_json(cache / "group_edits.json", []))
     # "maybe not a bird" (BirdTrace's answer spread over many unrelated species): only shown, the user decides
     species.flag_not_birds(records, groups, {i: f["bt"] for i, f in feats.items() if "bt" in f}, region)
     by_id = {r["id"]: r for r in records}
-    for g in groups:  # kept birds of a group with a known species go to that species' folder, flocks to 鸟群
-        if not p.get("species_folders"):
-            folder = ""
-        elif g.get("flock"):
-            folder = FLOCK_FOLDER.get(p["folder_lang"], FLOCK_FOLDER["zh"])
-        else:
-            folder = species.folder_name(g["species"], p["folder_lang"]) if g.get("species") is not None else ""
-        for i in g["members"]:
-            if folder and not by_id[i].get("user_dir"):
-                by_id[i]["keep_dir"] = folder
-            else:
-                by_id[i].pop("keep_dir", None)
+    assign_keep_dirs(records, groups, p["folders"], p["folder_lang"])
     overrides = _load_json(cache / "overrides.json", {})
     settled = _settled(cache, records)
     picks = _load_json(cache / PICK_MARKS, {})
     for r in records:
         r["dir_lang"] = p["folder_lang"]
+        r["fmode"] = p["folders"]  # rec['fmode']: how 应用更改 sorts the files (desired_dir)
         settle(r, settled, overrides)
         r.pop("pick_mark", None)
         if picks.get(r["id"]) in ("pick", "no"):
@@ -322,9 +348,78 @@ def regroup(root: Path, cache: Path, params=None):
         mark_sharpness(ms)
         if g["kind"] == "bird":
             mark_picks(ms)
+    # an applied 精选 stays one (and an applied 次片 stays one) unless changed by hand: its stars, keywords and
+    # star folder were written, and a later regroup (another region, a fixed species) must not quietly turn
+    # a 5-star photo into a 3-star one
+    for i, v in _settled_picks(cache).items():
+        r = by_id.get(i)
+        if r is not None and r.get("status") == "bird" and r.get("decision") == "keep":
+            r["pick"] = bool(v)
     result = {"root": str(root), "params": p, "groups": groups, "records": records}
     _save_json(cache / "results.json", result)
     return result
+
+
+def assign_keep_dirs(records, groups, mode, lang):
+    """rec['keep_dir'] = the species folder of a group with a known species (鸟群 for flocks) when the folder
+    mode sorts by species; desired_dir puts 5星_精选 / 3星_保留 below it (species_stars) or uses those alone (stars)."""
+    from . import species
+    by_id = {r["id"]: r for r in records}
+    for g in groups:
+        if mode not in ("species", "species_stars"):
+            folder = ""
+        elif g.get("flock"):
+            folder = FLOCK_FOLDER.get(lang, FLOCK_FOLDER["zh"])
+        else:
+            folder = species.folder_name(g["species"], lang) if g.get("species") is not None else ""
+        for i in g["members"]:
+            r = by_id.get(i)
+            if r is None:
+                continue
+            if folder and not r.get("user_dir"):
+                r["keep_dir"] = folder
+            else:
+                r.pop("keep_dir", None)
+
+
+def apply_preview(result, cache: Path, folders=None, ratings=None):
+    """What 应用更改 would do with this folder mode and XMP setting (default: the result's own), without
+    deciding again: {"photos": photos touched, "files": files moved, "trash" / "nonbird" / "back" / "sorted":
+    photos moved into _待删 / into _非鸟 / back to where they were shot / into species or star folders,
+    "folders": how many of those, "stay": photos sorted by an earlier 应用更改 that stay where they are although
+    this mode would put them elsewhere, "xmp": ratings.preview() (zeros with the XMP information off)}."""
+    from .files import is_nonbird
+    p = result.get("params", {})
+    mode = folders or p.get("folders") or folder_mode(p)
+    on = p.get("ratings", True) if ratings is None else ratings
+    recs = [dict(r) for r in result["records"]]
+    if mode != p.get("folders"):
+        assign_keep_dirs(recs, result.get("groups", []), mode, p.get("folder_lang", "zh"))
+    for r in recs:
+        r["fmode"] = mode
+    res = dict(result, records=recs, params=dict(p, folders=mode))
+    plan = sync_plan(res, _load_json(cache / "overrides.json", {}))
+    c = {"trash": 0, "nonbird": 0, "back": 0, "sorted": 0}
+    dirs = set()
+    for _, _, want in plan:
+        if is_trash(want):
+            c["trash"] += 1
+        elif is_nonbird(want):
+            c["nonbird"] += 1
+        elif not want:
+            c["back"] += 1
+        else:
+            c["sorted"] += 1
+            dirs.add(want)
+    planned = {r["id"] for r, _, _ in plan}
+    stay = sum(1 for r in recs if r["id"] not in planned and moved_dir(r)
+               and not same_place(moved_dir(r), desired_dir(r)))
+    from .ratings import pending, preview
+    xmp = preview(res, cache) if on else {"photos": 0, "s5": 0, "s3": 0, "s0": 0, "flag": 0, "kw": 0}
+    todo = set(pending(res, cache)) if on else set()
+    return dict(c, photos=len(planned | todo), files=sum(1 + len(r.get("companions", [])) for r, _, _ in plan),
+                folders=len(dirs), bases=len({d.split("/")[0] for d in dirs}), stay=stay, xmp=xmp, mode=mode,
+                ratings=on)
 
 
 def mark_user_dirs(records):
@@ -430,6 +525,49 @@ def edit_species(cache: Path, sid: int, new):
     return edits
 
 
+# {photo id: eBird species code}: the species of single photos set by hand (改鸟种 on the review page: one
+# photo, the selected ones or a whole group). Wins over the model and over the folder's species fixes.
+SPECIES_MARKS = "species_marks.json"
+
+
+def _apply_species_marks(records, marks):
+    """Photos whose species the user set: rec['sp'] = [[that species, 1.0]] (rec['sp_auto'] keeps the model's
+    answer for the review page's suggestions), rec['sp_mark'] = it, rec['sp_from'] = what the model said
+    when it differs. The grouping keeps them apart from photos of another species (grouping.scene_clusters),
+    so they leave a wrong group, and a hand-set species also takes the photo out of the flock groups (which
+    have no species) unless the user put it there (rec['flock_mark'])."""
+    from .species import id_of
+    ids = {}
+    for r in records:
+        for k in ("sp_mark", "sp_auto"):
+            r.pop(k, None)
+        code = marks.get(r["id"])
+        if not code or r.get("status") != "bird":
+            continue
+        if code not in ids:
+            ids[code] = id_of(code)
+        sid = ids[code]
+        if sid is None:  # a species the data no longer has
+            continue
+        first = r.get("sp_from", r["sp"][0][0] if r.get("sp") else None)
+        if r.get("sp"):
+            r["sp_auto"] = r["sp"]
+        r["sp"] = [[sid, 1.0]]
+        r["sp_mark"] = sid
+        if first is not None and first != sid:
+            r["sp_from"] = first
+        else:
+            r.pop("sp_from", None)
+        if not r.get("flock_mark"):
+            r["flock_mark"] = "single"
+
+
+def mark_species(cache: Path, ids, sid):
+    """Set the species of these photos by hand (a species id), or None: back to the model's answer."""
+    from .species import code_of
+    _mark(cache / SPECIES_MARKS, ids, code_of(sid) if sid is not None else None)
+
+
 NONBIRD_MARKS = "nonbird_marks.json"  # {id: "nonbird" | "bird"}: the user's answer to "maybe not a bird"
 BIRD_ONLY = ("eye_vis", "eye_sharp", "eye_ok", "eye_src", "eye_min", "beak_vis", "head", "sp")
 
@@ -527,17 +665,45 @@ def _settled(cache: Path, records):
     from the files: photos in _待删 were deleted, every other ranked photo was kept.
     """
     cdir, mdir = cache / "confirmed", cache / "moves"
-    live = sorted(mdir.glob("*.json")) if mdir.exists() else []
+    moves = sorted(mdir.glob("*.json")) if mdir.exists() else []
+    live = _live_batches(cache)
     if not live:
         return {}
-    if not cdir.exists():
+    if not cdir.exists() and moves:
         cdir.mkdir()
-        _save_json(cdir / f"{live[-1].stem}.json",
+        _save_json(cdir / f"{moves[-1].stem}.json",
                    {r["id"]: "delete" if is_trash(moved_dir(r)) else "keep" for r in records
-                    if r.get("status") in ("bird", "subject")})
+                    if r.get("status") in ("bird", "subject")})  # (as it was then: frames were not ranked yet)
     out = {}
-    for f in sorted(cdir.glob("*.json")):
-        if (mdir / f.name).exists():
+    for f in sorted(cdir.glob("*.json")) if cdir.exists() else []:
+        if f.stem in live:
+            out.update(_load_json(f, {}))
+    return out
+
+
+def _live_batches(cache: Path):
+    """Names of the 应用更改 batches not undone: the ones that moved files, and the ones that only wrote the
+    XMP information (folder mode "none", or nothing left to move)."""
+    from .ratings import LOG_DIR
+    out = set()
+    for d in ("moves", LOG_DIR):
+        if (cache / d).exists():
+            out |= {f.stem for f in (cache / d).glob("*.json")}
+    return out
+
+
+PICKS_DIR = "confirmed_picks"  # {id: 精选 or not} of the kept bird photos of each applied batch
+
+
+def _settled_picks(cache: Path):
+    """{id: True / False}: 精选 as applied by the batches not undone (later batches win)."""
+    d = cache / PICKS_DIR
+    if not d.exists():
+        return {}
+    live = _live_batches(cache)
+    out = {}
+    for f in sorted(d.glob("*.json")):
+        if f.stem in live:
             out.update(_load_json(f, {}))
     return out
 
@@ -549,16 +715,47 @@ def moved_dir(r):
 
 
 def counts(result):
-    """keep/delete: bird photos; subj_keep/subj_delete: people and animals (ranked on their own)."""
-    c = {"keep": 0, "delete": 0, "subj_keep": 0, "subj_delete": 0, "nonbird": 0, "unsure": 0}
+    """keep/delete: bird photos; subj_keep/subj_delete: people and animals; frame_keep/frame_delete: frames
+    without a subject (ranked on the picture's sharpness); nonbird / unsure: frames not ranked (not measured)."""
+    from .grouping import FRAME_KINDS
+    c = {"keep": 0, "delete": 0, "subj_keep": 0, "subj_delete": 0, "frame_keep": 0, "frame_delete": 0,
+         "nonbird": 0, "unsure": 0}
     for r in result["records"]:
         if r["decision"] == "skip":
             c["nonbird" if r.get("status") in NONBIRD_STATUSES else "unsure"] += 1
         elif r.get("status") == "subject":
             c["subj_" + r["decision"]] += 1
+        elif r.get("status") in FRAME_KINDS:
+            c["frame_" + r["decision"]] += 1
         else:
             c[r["decision"]] += 1
     return c
+
+
+def overview(result):
+    """What the folder holds by its decisions, for the summary shown once 应用更改 is done: kept / to delete /
+    精选 / non-bird counts and, per species of the bird groups, how many are kept and to delete
+    ([(name, kept, deleted)], most photos first), plus the flock frames and the birds of unknown species."""
+    from .species import name
+    c = counts(result)
+    groups = result["groups"]
+    rows = {}
+    for r in result["records"]:
+        if r.get("status") != "bird" or r["decision"] not in ("keep", "delete"):
+            continue
+        g = groups[r["group"]] if r.get("group") is not None and r["group"] < len(groups) else {}
+        key = "flock" if g.get("flock") else g.get("species")
+        k, d = rows.get(key, (0, 0))
+        rows[key] = (k + (r["decision"] == "keep"), d + (r["decision"] == "delete"))
+    species = sorted(((name(s), k, d) for s, (k, d) in rows.items() if s not in (None, "flock")),
+                     key=lambda x: (-(x[1] + x[2]), x[0]))
+    # kept people / animals / frames without a bird (whether or not this folder mode moves them to _非鸟)
+    nonbird = sum(1 for r in result["records"] if r.get("decision") in ("keep", "skip")
+                  and (r.get("status") in NONBIRD_STATUSES or (r.get("status") == "subject" and r["decision"] == "keep")))
+    return {"keep": c["keep"] + c["subj_keep"] + c["frame_keep"],
+            "delete": c["delete"] + c["subj_delete"] + c["frame_delete"],
+            "pick": sum(1 for r in result["records"] if is_pick(r)), "nonbird": nonbird,
+            "species": species, "flock": rows.get("flock", (0, 0)), "unknown": rows.get(None, (0, 0))}
 
 
 def summary(result):
@@ -574,9 +771,16 @@ def summary(result):
                 f=len(fg), n=sum(len(x["members"]) for x in fg))
     if c["subj_keep"] + c["subj_delete"]:
         s += tr("人物与动物分为 {g} 组，保留 {keep} 张并移入 {nonbird}，待删 {delete} 张；",
-                g=len(g) - nb, keep=c["subj_keep"], nonbird=nonbird, delete=c["subj_delete"])
-    return s + tr("无主体画面 {n} 张，移入 {nonbird}；无法确定 {u} 张，保留在原位置",
-                  n=c["nonbird"], nonbird=nonbird, u=c["unsure"])
+                g=sum(1 for x in g if x.get("kind") in ("人", "动物")), keep=c["subj_keep"], nonbird=nonbird,
+                delete=c["subj_delete"])
+    if c["frame_keep"] + c["frame_delete"]:
+        s += tr("无主体与无法确定的画面分为 {g} 组，保留 {keep} 张，待删 {delete} 张；",
+                g=sum(1 for x in g if x.get("kind") in ("无主体", "无法确定")), keep=c["frame_keep"],
+                delete=c["frame_delete"])
+    if c["nonbird"] or c["unsure"]:  # frames not ranked (analysed before they were measured, or unreadable)
+        return s + tr("无主体画面 {n} 张，移入 {nonbird}；无法确定 {u} 张，保留在原位置",
+                      n=c["nonbird"], nonbird=nonbird, u=c["unsure"])
+    return s.rstrip("；; ")
 
 
 def _move_dest(r):
@@ -657,26 +861,45 @@ def folder_status(root: Path):
     no_flock = sum(1 for r in birds if needs_cand_species(r) and r.get("species_v") == SPECIES_VERSION)
     # analysed before the 2048 px count of birds / people / animals: big flocks and dogs taken for birds are missed
     no_crowd = sum(1 for r in birds if needs_crowd(r))
+    # frames without a subject analysed before they were measured: not grouped or culled
+    from .analyze import needs_frame
+    no_frame = sum(1 for r in recs if needs_frame(r))
     ok = available()
     return {"n": len(recs), "source": source, "new": new, "moved": sum(bool(r.get("moved")) for r in recs),
             "no_species": no_species if ok else 0, "no_check": no_check if ok else 0, "no_flock": no_flock if ok else 0,
-            "no_crowd": no_crowd}
+            "no_crowd": no_crowd, "no_frame": no_frame}
+
+
+def star_folder(r):
+    """5星_精选 / 3星_保留 (in the folder's naming language) for a kept bird photo."""
+    names = STAR_FOLDERS.get(r.get("dir_lang", "zh"), STAR_FOLDERS["zh"])
+    return names[5 if is_pick(r) else 3]
 
 
 def desired_dir(r):
-    """Folder a photo belongs in by its decision: _待删, _非鸟, its species folder (kept birds of
-    a group whose species is known, when species folders are on: rec['keep_dir']), or ''.
+    """Folder a photo belongs in by its decision and the folder mode (rec['fmode'], FOLDER_MODES; records
+    without one: species): _待删, _非鸟, its species folder (kept birds of a group whose species is known:
+    rec['keep_dir']), a star folder, a star folder inside the species folder, or ''.
+    Mode "none" moves nothing: every photo belongs where it is now.
     A photo in a folder of the user's own (rec['user_dir']) stays there unless it is to be deleted."""
+    mode = r.get("fmode", "species")
+    if mode == "none":
+        return moved_dir(r)
     d = r.get("decision")
     trash, nonbird = special_dirs(r.get("dir_lang", "zh"))  # rec['dir_lang']: the folder's naming language
     if d == "delete":
         return trash
-    if r.get("user_dir"):
+    if r.get("user_dir") or mode == "trash":
         return ""
-    if d == "keep" and r.get("status") == "subject":
+    if d == "keep" and r.get("status") in ("subject",) + NONBIRD_STATUSES:  # kept frames without a bird too
         return nonbird
     if d == "keep" and r.get("status") == "bird":
-        return r.get("keep_dir", "")
+        base = r.get("keep_dir", "")
+        if mode == "stars":
+            return star_folder(r)
+        if mode == "species_stars":
+            return f"{base}/{star_folder(r)}" if base else ""
+        return base
     if d == "skip" and r.get("status") in NONBIRD_STATUSES:
         return nonbird
     return ""
@@ -687,18 +910,20 @@ def sync_plan(result, overrides):
 
     Photos not moved yet go wherever their decision says. Photos already moved to _待删 / _非鸟
     move again only when the user changed their decision by hand after that (overrides, or said
-    whether it is a bird: rec['nb_mark'], or a flock frame: rec['flock_mark']): a later change of
-    settings never re-culls what was already sorted out.
+    whether it is a bird: rec['nb_mark'], a flock frame: rec['flock_mark'], set its species:
+    rec['sp_mark'], or its 精选: rec['pick_mark']): a later change of settings, the folder mode
+    included, never re-sorts what was already sorted out. Folder mode "none" moves nothing at all.
     """
     from .files import is_nonbird
     out = []
     for r in result["records"]:
         cur, want = moved_dir(r), desired_dir(r)
         # "not a bird" moves it out of a species folder; "a bird after all" brings it back out of _非鸟;
-        # "a flock" / "not a flock" moves a kept bird between its species folder and 鸟群
+        # "a flock" / "not a flock" moves a kept bird between its species folder and 鸟群; F between the star folders
         by_hand = (r["id"] in overrides or r.get("nb_mark") == "nonbird"
                    or (r.get("nb_mark") == "bird" and is_nonbird(cur))
-                   or (r.get("flock_mark") and r.get("decision") == "keep" and not is_trash(cur)))
+                   or ((r.get("flock_mark") or r.get("sp_mark") is not None or r.get("pick_mark"))
+                       and r.get("decision") == "keep" and not is_trash(cur)))
         if same_place(cur, want) or (cur and not by_hand):
             continue
         out.append((r, cur, want))
@@ -706,7 +931,9 @@ def sync_plan(result, overrides):
 
 
 def _file_index(root: Path):
-    """{path below a first-level folder: that folder} for every file in the shoot folder's sub-folders."""
+    """{path below a sub-folder: that sub-folder} for every file in the shoot folder's sub-folders, the
+    first-level folder first (a/b/DSC_1.JPG: 'b/DSC_1.JPG' -> 'a', then 'DSC_1.JPG' -> 'a/b', as the star
+    folders inside a species folder are)."""
     import os
     index = {}
     for dirpath, dirnames, filenames in os.walk(root):
@@ -715,7 +942,8 @@ def _file_index(root: Path):
         if not rel.parts:
             continue
         for f in filenames:
-            index.setdefault((Path(*rel.parts[1:]) / f).as_posix(), rel.parts[0])
+            for k in range(1, len(rel.parts) + 1):
+                index.setdefault((Path(*rel.parts[k:]) / f).as_posix(), Path(*rel.parts[:k]).as_posix())
     return index
 
 
@@ -723,14 +951,20 @@ def _relocate(root: Path, cache: Path, result=None):
     """Set every record's 'moved' from where its photo actually is (after moves, undo, restores).
 
     Looks where it was shot, in _待删 / _非鸟, where the analysis last had it, in its species
-    folder, and finally in any first-level folder.
+    (or star) folder, and finally in any sub-folder.
     """
     recs = _load_json(cache / "analysis.json", [])
-    keep_dirs = {r["id"]: r["keep_dir"] for r in (result or {}).get("records", []) if r.get("keep_dir")}
+    keep_dirs = {}
+    for r in (result or {}).get("records", []):
+        if r.get("decision") != "keep":
+            continue
+        d = r.get("keep_dir") or ""
+        w = desired_dir(r)
+        keep_dirs[r["id"]] = [x for x in (w, d) if x]
     changed, index = False, None
     for r in recs:
         cands = ["", *TRASH_NAMES, *NONBIRD_NAMES]
-        for c in (moved_dir(r), keep_dirs.get(r["id"], "")):
+        for c in (moved_dir(r), *keep_dirs.get(r["id"], [])):
             if c and c not in cands:
                 cands.append(c)
         where = next((c for c in cands if (root / c / r["path"]).exists()), None)
@@ -752,16 +986,19 @@ def _relocate(root: Path, cache: Path, result=None):
 def apply_moves(root: Path, cache: Path, params=None):
     """Bring the files in line with the decisions (one undo batch, "应用更改").
 
-    'delete' -> _待删, kept people/animal photos and frames without a subject -> _非鸟, each with
-    its RAW / XMP; a photo changed by hand after an earlier move goes back out of _待删 (or into
-    it). Moved photos stay in the analysis (flagged with their folder), so a later re-scan or
-    regroup still ranks against them instead of culling the survivors again.
-    With params "ratings" on (default) the star ratings for Lightroom are written afterwards, where
-    the files now are (ratings.py), in the same undo batch.
-    Returns (files_moved, errors, new_result); new_result["rated"] = rating files written.
+    By the folder mode (params "folders", FOLDER_MODES): 'delete' -> _待删, kept people/animal photos
+    and frames without a subject -> _非鸟, kept birds into species / star folders, each with its RAW /
+    XMP; a photo changed by hand after an earlier move goes back out of _待删 (or into it). Mode
+    "none" moves nothing. Moved photos stay in the analysis (flagged with their folder), so a later
+    re-scan or regroup still ranks against them instead of culling the survivors again.
+    With params "ratings" on (default) the XMP information for Lightroom (stars, reject flag,
+    keywords) is written afterwards, where the files now are (ratings.py), in the same undo batch.
+    The batch's decisions and 精选 are then settled (until it is undone).
+    Returns (files_moved, errors, new_result); new_result["rated"] = files whose XMP information was written.
     """
     result = regroup(root, cache, params)
     batch = new_batch(cache)
+    from .grouping import is_ranked
     # A photo that is no longer where the analysis says (another program moved or renamed it,
     # e.g. SuperPicky's organize step) is left alone together with its RAW / sidecars; the
     # 'moved' flags are then read back from where the files really are.
@@ -777,17 +1014,11 @@ def apply_moves(root: Path, cache: Path, params=None):
             dst = _unique(root / want / f) if want else root / f
             pairs.append((src.relative_to(root).as_posix(), dst.relative_to(root).as_posix()))
     moves, errs = move_pairs(root, pairs, cache, stem=batch)
-    if moves:  # the folder's naming language is now fixed
-        saved = _load_json(cache / "params.json", {})
-        if saved.get("folder_lang") not in ("zh", "en"):
-            saved["folder_lang"] = result["params"]["folder_lang"]
-            _save_json(cache / "params.json", saved)
-    if moves:  # this batch's decisions are now settled (dropped again if the batch is undone)
-        settled = {r["id"]: r["decision"] for r in result["records"]
-                   if r.get("status") in ("bird", "subject") and r["decision"] in ("keep", "delete")
-                   and r["path"] not in lost}
-        (cache / "confirmed").mkdir(exist_ok=True)
-        _save_json(cache / "confirmed" / f"{batch}.json", settled)
+    # decided now, settled below once anything was done
+    settled = {r["id"]: r["decision"] for r in result["records"]
+               if is_ranked(r) and r["decision"] in ("keep", "delete") and r["path"] not in lost}
+    picks = {r["id"]: is_pick(r) for r in result["records"]
+             if r.get("status") == "bird" and r["decision"] == "keep" and r["path"] not in lost}
     if lost:
         hint = tr("；该文件夹曾被 SuperPicky 整理，重新分析时可先将文件放回原位") if superpicky_plan(root) else ""
         errs.insert(0, tr("{n} 张照片已不在分析时的位置，可能已被其他软件移动或重命名，这些照片及其同名文件均未移动{hint}。例如 {f}",
@@ -805,8 +1036,18 @@ def apply_moves(root: Path, cache: Path, params=None):
         try:
             rated, rerrs = write_ratings(root, cache, result, batch)
         except FileNotFoundError:  # no exiftool
-            rerrs = [tr("没找到 exiftool，没有写入星级")]
+            rerrs = [tr("没找到 exiftool，没有写入 XMP 信息")]
         errs += rerrs
+    if moves or batch in _live_batches(cache):  # moved files, or wrote (or settled) XMP information
+        saved = _load_json(cache / "params.json", {})  # the folder's naming language is now fixed
+        if saved.get("folder_lang") not in ("zh", "en"):
+            saved["folder_lang"] = result["params"]["folder_lang"]
+            _save_json(cache / "params.json", saved)
+        # this batch's decisions and 精选 are now settled (dropped again if the batch is undone)
+        (cache / "confirmed").mkdir(exist_ok=True)
+        _save_json(cache / "confirmed" / f"{batch}.json", settled)
+        (cache / PICKS_DIR).mkdir(exist_ok=True)
+        _save_json(cache / PICKS_DIR / f"{batch}.json", picks)
     out = regroup(root, cache)
     out["rated"] = rated
     return len(moves), errs, out
@@ -874,11 +1115,16 @@ def is_pick(r) -> bool:
 
 
 def star_rating(r) -> int:
-    """Stars written for Lightroom (three tiers, the user's choice): 精选 5, other kept bird photos 4,
-    everything else (to delete, not a bird, unsure) 0."""
+    """Stars written for Lightroom (three tiers, the user's choice): 精选 5, other kept bird photos (次片) 3,
+    everything else (to delete, not a bird, unsure) 0. Kept birds had 4 until 2026-12-01: 4 and 5 stars
+    looked too much alike in Lightroom's grid."""
     if is_pick(r):
         return 5
-    return 4 if r.get("status") == "bird" and r.get("decision") == "keep" else 0
+    return KEEP_STARS if r.get("status") == "bird" and r.get("decision") == "keep" else 0
+
+
+KEEP_STARS = 3
+OLD_KEEP_STARS = 4  # what BirdCull wrote into kept birds before 2026-12-01 (ratings.py moves those files to 3)
 
 
 def pick_plan(result, tag=PICK_TAG):

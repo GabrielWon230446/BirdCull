@@ -214,6 +214,88 @@ class Table(QFrame):
                 p.drawLine(0, y, self.width(), y)
 
 
+# ---------- dialogs whose content is word-wrapped text ----------
+DIALOG_GAP = 24     # px kept free above and below a dialog inside the window
+MIN_SCROLL = 120    # the scrolling part of a dialog never gets lower than this
+
+
+def scroll_box(widget):
+    """A borderless, transparent vertical ScrollArea holding widget (resized to the scroll area's width)."""
+    from qfluentwidgets import ScrollArea
+    box = ScrollArea()
+    box.setWidget(widget)
+    box.setWidgetResizable(True)
+    box.setFrameShape(QFrame.NoFrame)
+    box.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    box.setStyleSheet("QScrollArea{background: transparent; border: none}")
+    widget.setObjectName(widget.objectName() or "scrollbody")
+    widget.setStyleSheet(f"#{widget.objectName()}{{background: transparent}}")
+    return box
+
+
+def fit_dialog(dlg, scroll=None, width=600, max_scroll=None):
+    """Size a qfluentwidgets MessageBoxBase to its content. Its centring layout gives the dialog only the plain
+    size hint of its word-wrapped labels, so in a window lower than the dialog (not maximised) every wrapped
+    label was squeezed to half a line or less. Here the dialog gets the height its text needs at its width;
+    when the window is too low for that, scroll (a scroll_box in the dialog) gives up height and scrolls, so
+    the buttons stay on screen; max_scroll caps it even in a high window (a long list). Call it after building
+    or changing the content and from resizeEvent (FitDialog does both)."""
+    if not hasattr(dlg, "vBoxLayout"):  # a resize while MessageBoxBase is still being built
+        return
+    lay = dlg.vBoxLayout
+
+    def total(width_):
+        # a nested layout keeps its height-for-width cached, and a hidden dialog's layouts are not told that a
+        # widget's size changed: forget everything before measuring, or the scroll area keeps its old height
+        # in the sum and the dialog comes out too low (the scroll area then lies over the buttons)
+        for la in (dlg.viewLayout, dlg.buttonLayout, lay):
+            la.invalidate()
+        return lay.totalHeightForWidth(width_)
+
+    w = max(width, lay.minimumSize().width())
+    if dlg.width() > 2 * DIALOG_GAP:
+        w = min(w, dlg.width() - 2 * DIALOG_GAP)
+    room = dlg.height() - 2 * DIALOG_GAP if dlg.height() > 4 * DIALOG_GAP else 10 ** 6
+    if scroll is not None and scroll.widget() is not None:
+        m = dlg.viewLayout.contentsMargins()
+        body = scroll.widget()
+        inner = w - m.left() - m.right()
+        if body.layout() is not None:
+            body.layout().invalidate()
+        need = body.layout().totalHeightForWidth(inner) if body.layout() is not None else -1
+        if need < 0:
+            need = body.sizeHint().height()
+        if max_scroll:
+            need = min(need, max_scroll)
+        scroll.setFixedHeight(need)
+        h = total(w)
+        if h > room:
+            scroll.setFixedHeight(max(min(need, MIN_SCROLL), need - (h - room)))
+    h = total(w)
+    dlg.widget.setFixedSize(w, h if h > 0 else lay.sizeHint().height())
+
+
+class FitDialog:
+    """Mixin for a MessageBoxBase (put it first): keeps the dialog fitted to its content and to the window
+    (fit_dialog) when it is shown and when the window is resized. Set _fit_scroll / _fit_width / _fit_max."""
+    _fit_scroll = None
+    _fit_width = 600
+    _fit_max = None
+
+    def fit(self):
+        fit_dialog(self, self._fit_scroll, self._fit_width, self._fit_max)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.fit()
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self.fit()
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, self, self.fit)  # once the labels are polished (their final fonts); not after deletion
+
+
 # ---------- page structure: subtle text, numbered sections, pills, stat tiles, the recent-folders table ----------
 def subtle(label):
     """Secondary text colour for explanations under a heading or a control (instead of brackets)."""

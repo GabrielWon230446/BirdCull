@@ -1,6 +1,6 @@
 """BirdCull desktop app: main window, start page, about page.
 
-  python -m birdcull.gui        (or the packaged BirdCull.exe)
+  python -m birdcull.gui        (or the packaged BirdCull.exe / BirdCull.app)
 """
 import os
 import sys
@@ -21,8 +21,9 @@ from .review import ReviewPage
 
 APP_NAME = "BirdCull"
 SETTINGS_NAME = APP_NAME  # QSettings key (test and screenshot scripts use their own, the window title stays BirdCull)
-VERSION = "2.1"
+VERSION = "2.2"
 ICON = Path(__file__).with_name("birdcull.ico")
+MAC = sys.platform == "darwin"
 
 
 def card(title, desc=None, icon=None, right=None):
@@ -165,27 +166,28 @@ class LivePreview(SimpleCardWidget):
         self.camera.setText(camera_line(info))
         self.camera.setVisible(bool(self.camera.text()))
         self.values.set(exposure_parts(info))
-        ranked = rec.get("status") in ("bird", "subject")
+        from ..grouping import is_ranked
+        ranked = is_ranked(rec)
         bird = rec.get("status") == "bird"
         if bird:
             self._row("eye", tr("已识别") if r["eye_ok"] else tr("未识别"), "ok" if r["eye_ok"] else "mid",
                       tr("置信度 {p}%", p=f"{rec.get('eye_vis', 0) * 100:.0f}"))
-            where = rec.get("focus_where")
-            self._row("focus", focus_text(r), "ok" if where == "head" else "mid" if where == "bird" else
-                      "neutral" if not rec.get("focus") else "bad")
+            from .info import focus_level
+            self._row("focus", focus_text(r), focus_level(rec), tr("仅供参考") if rec.get("focus") else "")
         else:
             self._row("eye", "", None)
             self._row("focus", "", None)
         if ranked:
             parts = ([tr("头部 {e}", e=f"{rec['eye_sharp']:.0f}")] if r["eye_ok"] and rec.get("eye_sharp") else []) \
                 + [tr("鸟身 {b}", b=f"{rec.get('bird_sharp', 0):.0f}") if bird else
-                   tr("主体 {b}", b=f"{rec.get('bird_sharp', 0):.0f}")]
+                   tr("主体 {b}", b=f"{rec.get('bird_sharp', 0):.0f}") if rec.get("bbox") else
+                   tr("画面 {b}", b=f"{rec.get('bird_sharp', 0):.0f}")]
             self._row("sharp", " · ".join(parts), "neutral", tr("分组后与同组照片比较"))
             xw, xl = expo_verdict(rec)
             self._row("expo", xw, xl, tr("高光溢出 {o}% · 暗部缺失 {u}%", o=f"{rec.get('over', 0) * 100:.1f}",
                                          u=f"{rec.get('under', 0) * 100:.1f}"))
             a = bird_area(rec)
-            self._row("size", f"{a * 100:.1f}% · {size_word(a)}", "neutral")
+            self._row("size", f"{a * 100:.1f}% · {size_word(a)}" if rec.get("bbox") else "", "neutral")
         else:
             for k in ("sharp", "expo", "size"):
                 self._row(k, "", None)
@@ -200,7 +202,7 @@ def legend(rec, peak):
     if rec.get("status") == "bird" and rec.get("eye_vis", 0) >= rec.get("eye_min", 0.3):
         parts.append(item("#4aa3ff", "◯", tr("眼睛")))
     if rec.get("focus"):
-        parts.append(item("#ff4d4d", "✚", tr("相机对焦点")))
+        parts.append(item("#ff4d4d", "⌜⌟" if rec["focus"].get("w") else "✚", tr("相机对焦框")))
     elif peak is not None:
         parts.append(item("#f3c14b", "■", tr("估计的合焦区域")) + "&nbsp;&nbsp;" + tr("相机未记录对焦点"))
     else:
@@ -482,7 +484,8 @@ class StartPage(QWidget):
         if superpicky_plan(root):  # let 开始分析 offer to undo SuperPicky's organizing first
             self.start()
             return
-        if st["new"] or st["no_species"] or st.get("no_check") or st.get("no_flock") or st.get("no_crowd"):
+        if st["new"] or st["no_species"] or st.get("no_check") or st.get("no_flock") or st.get("no_crowd") \
+                or st.get("no_frame"):
             if SupplementDialog(self.window(), st).exec():
                 self.start()
                 return
@@ -617,6 +620,9 @@ class SupplementDialog(MessageBoxBase):
         if st.get("no_crowd"):
             rows.append([b(tr("鸟的数量与动物检查")), str(st["no_crowd"]), mins(st["no_crowd"], 200),
                          tr("大群的鸟可能无法识别为鸟群；误认为鸟的狗、猫不会自动排除")])
+        if st.get("no_frame"):
+            rows.append([b(tr("无主体与无法确定照片的清晰度")), str(st["no_frame"]), mins(st["no_frame"], 150),
+                         tr("这些照片不分组，也不会标出其中模糊的重复照片")])
         self.viewLayout.addWidget(Table([tr("项目"), tr("照片"), tr("预计时间"), tr("如果不补充")], rows,
                                         stretch=[3, 1, 2, 5]))
         self.yesButton.setText(tr("现在补充分析"))
@@ -800,13 +806,15 @@ class AboutPage(QWidget):
                  "训练数据为 CUB-200-2011、NABirds、宁夏野生鸟类细粒度图像数据集与 PASCAL-Part，均限非商业或研究用途")],
              [b(tr("鸟种名录与地区数据")), tr("按拍摄地区筛选鸟种，显示中英文鸟名"),
               tr("eBird · 康奈尔鸟类学实验室，适用 eBird API 使用条款；国界与省界来自 Natural Earth，属公有领域")],
-             [b("ExifTool"), tr("读取相机、镜头、曝光参数与对焦点，写入星级"), tr("Phil Harvey · Artistic License / GPL")],
-             [b("ONNX Runtime · DirectML"), tr("在 AMD、Intel 等显卡上运行上述模型"),
-              tr("Microsoft · ONNX Runtime 为 MIT 许可；DirectML 依微软的再分发条款随程序提供")],
+             [b("ExifTool"), tr("读取相机、镜头、曝光参数与对焦点，写入星级、旗标与关键字"), tr("Phil Harvey · Artistic License / GPL")],
+             *([] if MAC else [[b("ONNX Runtime · DirectML"), tr("在 AMD、Intel 等显卡上运行上述模型"),
+                                tr("Microsoft · ONNX Runtime 为 MIT 许可；DirectML 依微软的再分发条款随程序提供")]]),
              [b(tr("OPPO Sans 4.0 字体")), tr("界面中文字体"), tr("OPPO 广东移动通信有限公司")],
              [b(tr("Geist 字体")), tr("界面西文与数字字体"), "Vercel"]],
             stretch=[2, 3, 5]))
-        foot = subtle(CaptionLabel(tr("完整的许可条款见程序目录中的 LICENSE 与 NOTICE.txt。")))
+        foot = subtle(CaptionLabel(
+            tr("完整的许可条款见程序包内的 LICENSE 与 NOTICE.txt：在访达中按住 Control 点按 BirdCull，选择“显示包内容”，"
+               "位于 Contents/Resources。") if MAC else tr("完整的许可条款见程序目录中的 LICENSE 与 NOTICE.txt。")))
         foot.setWordWrap(True)
         cl.addSpacing(4)
         cl.addWidget(foot)
@@ -836,10 +844,16 @@ def apply_theme(i):
 
 
 def restart():
-    """Start a fresh BirdCull (packaged exe, or python + this script) and close this one."""
+    """Start a fresh BirdCull (packaged exe / app, or python + this script) and close this one."""
     from PySide6.QtCore import QProcess
-    args = sys.argv[1:] if getattr(sys, "frozen", False) else sys.argv
-    QProcess.startDetached(sys.executable, args)
+    frozen = getattr(sys, "frozen", False)
+    args = sys.argv[1:] if frozen else sys.argv
+    bundle = Path(sys.executable).resolve().parents[2] if frozen and MAC else None
+    if bundle is not None and bundle.suffix == ".app":
+        # through Launch Services, so the new one is a proper app (Dock icon, menu bar), not a child process
+        QProcess.startDetached("/usr/bin/open", ["-n", str(bundle), "--args", *args])
+    else:
+        QProcess.startDetached(sys.executable, args)
     QApplication.instance().quit()
 
 
@@ -926,13 +940,17 @@ class MainWindow(FluentWindow):
 
 
 def log_dir() -> Path:
-    d = Path(os.environ.get("LOCALAPPDATA", Path.home())) / APP_NAME
+    """%LOCALAPPDATA%\\BirdCull on Windows, ~/Library/Logs/BirdCull on macOS (where Console.app looks)."""
+    if MAC:
+        d = Path.home() / "Library" / "Logs" / APP_NAME
+    else:
+        d = Path(os.environ.get("LOCALAPPDATA", Path.home())) / APP_NAME
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def _install_crash_log():
-    """The packaged app has no console: write uncaught errors to %LOCALAPPDATA%\\BirdCull\\error.log."""
+    """The packaged app has no console: write uncaught errors to error.log in log_dir()."""
     import traceback
 
     def hook(t, v, tb):
@@ -945,7 +963,8 @@ def _install_crash_log():
 
 
 def selftest(folder):
-    """BirdCull.exe --selftest <folder>: analyse headless (checks models and libraries in a packaged build)."""
+    """BirdCull.exe --selftest <folder> (macOS: BirdCull.app/Contents/MacOS/BirdCull --selftest <folder>): analyse
+    headless (checks models and libraries in a packaged build). Writes selftest.log in log_dir()."""
     from ..core import cache_dir, regroup, scan, summary
     out = log_dir() / "selftest.log"
     with open(out, "w", encoding="utf-8") as f:

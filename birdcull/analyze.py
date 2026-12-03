@@ -9,11 +9,14 @@ Status values:
                  the subject's sharpness only (no eye/head) -> kept ones moved to _非鸟,
                  culled ones to _待删
   not_bird       no bird candidate and the bird classifier finds nothing bird-like in the
-                 frame (plants, fungi, landscapes) -> moved to _非鸟, not ranked
+                 frame (plants, fungi, landscapes) -> kept ones moved to _非鸟
   other_subject  (older analyses) a separate person/animal is larger than the bird
-  unsure         no bird box, but it may be a hidden bird  -> left in place
-  low_conf       best bird confidence < 0.5                -> left in place
-  error          could not decode                          -> left in place
+  unsure         no bird box, but it may be a hidden bird  -> kept ones left in place
+  low_conf       best bird confidence < 0.5                -> kept ones left in place
+  error          could not decode                          -> left in place, not ranked
+not_bird / unsure / low_conf frames get the sharpness of the picture's sharpest part and the whole
+frame's exposure (measure_frame; user, 2026-11-30): they are grouped and culled like people and
+animals, frames without a subject apart from the unsure ones, culled ones to _待删.
 """
 import io
 import json
@@ -326,6 +329,60 @@ def eye_circle_radius(crop_shape, eye, beak, beak_conf):
     return max(8.0, min(rad, min(cw, ch) / 2))
 
 
+FRAME_VERSION = 1   # measure_frame; older analyses get it in the scan's supplement step
+FRAME_SIDE = 3000   # long side the frame is measured at (a 33-60 MP frame at full size costs seconds)
+FRAME_TOP = 99.9    # percentile of local detail: the sharpest spot of the picture decides (a small bird in the sky)
+FRAME_STATUSES = ("not_bird", "other_subject", "unsure", "low_conf")
+# at or below this a frame has no detail to point at: a plain sky measures exactly 0 (clipped; Breda
+# PC030426-28, 魔术林 DSC03499) and its "sharpest spot" is noise, often in a corner, so the 100% crop and the
+# big view's zoom stay in the middle. Anything above is real: a small soft gull in the sky (魔术林 DSC00600)
+# measures 41 and its spot is on the gull.
+SPOT_MIN = 0
+
+
+def frame_spot(rec):
+    """The sharpest spot of a frame without a subject, (x, y) in image fractions, or None when the frame has
+    no detail (spots measured before SPOT_MIN existed are still in older analyses)."""
+    s = rec.get("spot")
+    return (s[0], s[1]) if s and (rec.get("bird_sharp") or 0) > SPOT_MIN else None
+
+
+def measure_frame(rec, rgb):
+    """A frame with no subject to measure (no bird, person or animal found, or a bird too unsure to rank):
+    rec['bird_sharp'] = the sharpness of the picture's sharpest part (the same log-brightness gradient
+    energy as a bird's, averaged over windows of 1/60 of the long side, top FRAME_TOP percentile: the
+    sharpest spot decides, so a small bird in the sky or a sharp flower against a soft background is what is
+    measured, as the in-focus part of a bird is for birds), and the whole frame's exposure. Compared only with frames of the
+    same kind, so its scale need not match the birds'."""
+    h, w = rgb.shape[:2]
+    s = FRAME_SIDE / max(h, w)
+    small = cv2.resize(rgb, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else rgb
+    gray = cv2.cvtColor(np.ascontiguousarray(small), cv2.COLOR_RGB2GRAY).astype(np.float32)
+    L = np.log(gray + 8.0)
+    gx = cv2.Sobel(L, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(L, cv2.CV_32F, 0, 1, ksize=3)
+    side = max(L.shape)
+    win = max(5, side // 60) | 1
+    local = cv2.boxFilter(gx * gx + gy * gy, -1, (win, win))
+    m = max(2, side // 50)  # the frame's edge (vignetting, the border of the box filter) does not count
+    v = local[m:-m, m:-m]
+    # 0 = no detail at all (a plain sky); below that the numbers only tell noise apart
+    rec["bird_sharp"] = round(max(0.0, 1000 + 500 * float(np.log10(np.percentile(v, FRAME_TOP) + 1e-6))), 1) \
+        if v.size else 0.0
+    rec.pop("spot", None)
+    if v.size and rec["bird_sharp"] > SPOT_MIN:  # where that sharpest spot is: the review page's 100% crop
+        y, x = np.unravel_index(int(np.argmax(v)), v.shape)  # and the big view's zoom go there
+        rec["spot"] = [round((x + m) / L.shape[1], 4), round((y + m) / L.shape[0], 4)]
+    rec.update(_exposure_stats(small, None))
+    rec["frame_v"] = FRAME_VERSION
+    return rec
+
+
+def needs_frame(r):
+    """A frame without a subject measured before measure_frame existed (or by an older version of it)."""
+    return r.get("status") in FRAME_STATUSES and r.get("frame_v") != FRAME_VERSION
+
+
 def _exposure_stats(crop_rgb, crop_mask):
     """Brightness and clipping on the bird (or other subject).
 
@@ -407,12 +464,12 @@ def analyze(models, root: Path, jpg: Path, comps, t, rgb, thumb_dir: Path, pid: 
             rec["status"], rec["subject"] = "not_bird", "无鸟画面"
         else:
             rec["status"] = "unsure"
-        return rec, None
+        return measure_frame(rec, rgb), None
     b = int(birds[conf[birds].argmax()])
     rec["conf"] = round(float(conf[b]), 3)
     if conf[b] < MIN_BIRD_CONF:
         rec["status"] = "low_conf"
-        return rec, None
+        return measure_frame(rec, rgb), None
 
     x1, y1, x2, y2 = xyxy[b]
     bird_area = _area(xyxy[b])

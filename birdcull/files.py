@@ -53,9 +53,11 @@ def scan_jpgs(root: Path, recursive=True, source="jpg"):
             dirnames[:] = []
         d = Path(dirpath)
         for f in sorted(filenames):
+            if f.startswith("."):  # hidden: macOS's ._DSC_1.JPG (AppleDouble on exFAT / FAT cards), .DS_Store
+                continue
             if Path(f).suffix.lower() in exts:
                 jpgs.append(d / f)
-            elif not f.startswith("."):
+            else:
                 others.setdefault(f.split(".")[0].lower(), []).append(d / f)
 
     stem_count = {}
@@ -193,6 +195,29 @@ def superpicky_plan(root: Path):
     return out
 
 
+# files the system leaves in folders on its own: a folder holding only these counts as empty
+SYSTEM_JUNK = {".ds_store", "thumbs.db"}
+
+
+def rmdir_if_empty(d: Path):
+    """Remove folder d when nothing but system junk (Finder's .DS_Store, Explorer's Thumbs.db) is left in
+    it; True when it is gone. Finder writes .DS_Store into every folder it shows, so on a Mac a folder
+    emptied by an undo would otherwise stay."""
+    try:
+        items = list(d.iterdir())
+    except OSError:
+        return False
+    if any(i.name.lower() not in SYSTEM_JUNK or not i.is_file() for i in items):
+        return False
+    try:
+        for i in items:
+            i.unlink()
+        d.rmdir()
+        return True
+    except OSError:
+        return False
+
+
 def _remove_empty_dirs(root: Path, rels):
     """Remove the given sub-folders of root and their parents if (now) empty, deepest first."""
     dirs = set()
@@ -202,10 +227,7 @@ def _remove_empty_dirs(root: Path, rels):
             dirs.add(p)
             p = p.parent
     for d in sorted(dirs, key=lambda p: len(p.parts), reverse=True):
-        try:
-            (root / d).rmdir()  # fails (and is skipped) when something is still inside
-        except OSError:
-            pass
+        rmdir_if_empty(root / d)  # skipped when something is still inside
 
 
 def restore_superpicky(root: Path, cache: Path, pairs=None):
@@ -329,10 +351,10 @@ def undo_last(root: Path, cache: Path, locate=None):
     for name in TRASH_NAMES + NONBIRD_NAMES:  # drop folders the undo left empty
         top = root / name
         for d in sorted(top.rglob("*"), reverse=True) if top.exists() else []:
-            if d.is_dir() and not any(d.iterdir()):
-                d.rmdir()
-        if top.exists() and not any(top.iterdir()):
-            top.rmdir()
+            if d.is_dir():
+                rmdir_if_empty(d)
+        if top.exists():
+            rmdir_if_empty(top)
     # and species folders (or any folder) the batch had created and the undo emptied again
     _remove_empty_dirs(root, {Path(moved).parent for _, moved in moves})
     return restored, errors

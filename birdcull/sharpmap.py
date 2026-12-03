@@ -32,16 +32,51 @@ def _grad(g, s):
     return np.sqrt(gx * gx + gy * gy)
 
 
-def work_copy(rgb):
-    """rgb downscaled to WORK_SIDE (never upscaled)."""
+def work_copy(rgb, side=None):
+    """rgb downscaled to WORK_SIDE (or side) on the long side (never upscaled)."""
     h, w = rgb.shape[:2]
-    s = WORK_SIDE / max(h, w)
+    s = (side or WORK_SIDE) / max(h, w)
     if s >= 1:
         return np.ascontiguousarray(rgb)
     return cv2.resize(rgb, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
 
 
-def focus_mask(rgb):
+SUBJECT_PAD = 0.6      # the subject's neighbourhood: its box grown by this share of its long side all round
+SUBJECT_SIDE = 2400    # ... measured at full resolution, up to this long side
+SUBJECT_BAND = 0.20     # ... and highlighted within this of its own best (魔术林: a sharp bird 7% -> 17% lit, blurred 0%)
+
+
+def overlay_mask(rgb, bbox=None):
+    """The highlight for the big view, at work_copy(rgb) size (None when nothing is clearly sharp).
+
+    The whole frame as focus_mask(); with the subject's box (x1, y1, x2, y2 in fractions), its neighbourhood
+    is measured once more from the full-resolution picture and against its own best. A small bird is only a
+    couple of hundred pixels wide in the 2400 px copy, too few for its feathers to show how sharp they are,
+    and a crisp twig or petal elsewhere in the frame then took the whole highlight: on such photos the
+    highlight seemed to do nothing."""
+    small = work_copy(rgb)
+    m = focus_mask(small)
+    if not bbox:
+        return m
+    h, w = rgb.shape[:2]
+    pad = SUBJECT_PAD * max((bbox[2] - bbox[0]) * w, (bbox[3] - bbox[1]) * h)
+    x0, x1 = max(0, int(bbox[0] * w - pad)), min(w, int(bbox[2] * w + pad))
+    y0, y1 = max(0, int(bbox[1] * h - pad)), min(h, int(bbox[3] * h + pad))
+    sh, sw = small.shape[:2]
+    k = sw / w
+    a0, a1, b0, b1 = round(x0 * k), round(x1 * k), round(y0 * k), round(y1 * k)
+    if a1 - a0 < 8 or b1 - b0 < 8:
+        return m
+    if max(x1 - x0, y1 - y0) * k >= SUBJECT_SIDE * 0.9:  # a big subject: the frame copy is already as detailed
+        return m
+    cm = focus_mask(work_copy(rgb[y0:y1, x0:x1], SUBJECT_SIDE), SUBJECT_BAND)
+    out = m.copy() if m is not None else np.zeros((sh, sw), bool)
+    out[b0:b1, a0:a1] = (cv2.resize(cm.astype(np.uint8), (a1 - a0, b1 - b0), interpolation=cv2.INTER_NEAREST) > 0
+                         if cm is not None else False)
+    return out if out.any() else None
+
+
+def focus_mask(rgb, band=BAND):
     """Boolean mask (size of rgb) of the parts in focus, or None if nothing is clearly sharp.
 
     rgb should already be about WORK_SIDE on the long side (work_copy)."""
@@ -61,6 +96,6 @@ def focus_mask(rgb):
     best = float(np.quantile(v, 0.99))
     if best < MIN_BEST:
         return None
-    cut = max(best - BAND, float(np.quantile(v, 1 - MAX_SHARE)))
+    cut = max(best - band, float(np.quantile(v, 1 - MAX_SHARE)))
     m = valid & ok & (local >= cut)
     return cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0

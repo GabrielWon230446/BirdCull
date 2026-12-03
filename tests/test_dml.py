@@ -51,6 +51,7 @@ def test_pick_dml_prefers_the_card_with_most_memory(monkeypatch):
 
 def fake_dml(monkeypatch, speed):
     monkeypatch.setattr(device.torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(device.torch.backends.mps, "is_available", lambda: False)  # when run on a Mac
     monkeypatch.setattr(device, "dml_available", lambda: True)
     monkeypatch.setattr(device, "dxgi_adapters", lambda: [(0, "AMD Radeon 780M", 512)])
     monkeypatch.setattr(onnxrt, "onnx_for", lambda p: Path("eye.onnx"))

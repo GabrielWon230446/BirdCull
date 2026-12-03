@@ -45,16 +45,52 @@ def find_model_dir(explicit=None):
 _CHOSEN = {}
 
 
+def mps_check(weights, device="mps"):
+    """None when the Apple GPU (MPS) gives the CPU's answer for the eye model, else what went wrong.
+
+    BirdCull's Mac build was tested on machines without Apple GPU access: this guards against a macOS /
+    PyTorch combination whose Metal kernels compute something else (or fail), on a fixed test image."""
+    import numpy as np
+    import torch
+    from .eyenet import EyeNet, to_input
+    rng = np.random.default_rng(7)
+    yy, xx = np.mgrid[0:240, 0:320]
+    img = np.stack([(xx * 0.7 + yy * 0.2) % 256, (yy * 0.9) % 256, (xx * yy * 0.01) % 256], -1)
+    img = np.clip(img + rng.normal(0, 25, img.shape), 0, 255).astype(np.uint8)
+    net = EyeNet()
+    net.load_state_dict(torch.load(str(weights), map_location="cpu", weights_only=True))
+    net.eval()
+    x = torch.from_numpy(to_input(img))[None]
+    with torch.inference_mode():
+        cpu = net(x)[0].float().numpy()
+        gpu = net.to(device)(x.to(device))[0].float().cpu().numpy()
+    err = float(np.abs(cpu - gpu).max())
+    scale = max(float(np.abs(cpu).max()), 1e-3)
+    if not np.isfinite(gpu).all() or err > 0.02 * scale:
+        return f"differs from the CPU (max {err:.4f} of {scale:.4f})"
+    return None
+
+
 def choose_backend(model_dir=None):
-    """The backend the models run on (device.Backend): CUDA, DirectML or the CPU, decided once per models folder.
+    """The backend the models run on (device.Backend): CUDA, Apple's GPU, DirectML or the CPU, decided once per
+    models folder.
 
     DirectML needs the ONNX export of the eye model, and (unless BIRDCULL_DEVICE asks for it) has to
-    run that model clearly faster than the CPU: a small integrated GPU can be the slower of the two."""
+    run that model clearly faster than the CPU: a small integrated GPU can be the slower of the two.
+    Apple's GPU has to give the CPU's results for the eye model (mps_check)."""
     from .device import Backend, backend
     d = find_model_dir(model_dir)
     if d in _CHOSEN:
         return _CHOSEN[d]
     b = backend()
+    if b.kind == "mps":
+        from .analyze import _EYE_WEIGHTS
+        try:
+            why = mps_check(_EYE_WEIGHTS)
+        except Exception as e:  # a Metal kernel missing or failing: run on the CPU rather than fail
+            why = f"failed ({type(e).__name__}: {e})"
+        if why:
+            b = Backend("cpu", notes=b.notes + [f"Apple GPU: {why}, the CPU is used"])
     if b.kind == "dml":
         from . import onnxrt
         from .analyze import _EYE_WEIGHTS

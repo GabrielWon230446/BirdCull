@@ -1,8 +1,11 @@
-"""Review page, right side: everything about the photo under the cursor.
+"""Review page, right side (and the big view's, I): everything about the photo under the cursor.
 
 The photo with its overlays, the head at 100% next to the group's sharpest frame (so a "blurry" verdict
 can be checked at a glance), camera / lens / exposure, the three verdicts in plain words with their
 numbers, why it is to be deleted, how its ranking score is made up, and the keys.
+
+The panel works for a host: the review page, or the big view (viewer.Viewer). The host has root, cache and
+by_id, and decide_cur(d), toggle_pick(), species_key(), compare_key() acting on its current photo.
 """
 from collections import OrderedDict
 from pathlib import Path
@@ -16,7 +19,7 @@ from qfluentwidgets import FluentIcon as FIF
 
 from ..i18n import tr
 from .info import (CURSOR, DELETE, EYE, GOLD, KEEP, LEVEL, bird_area, camera_line, expo_verdict, exposure_parts,
-                   focus_sentence, font, sharp_verdict, size_word, why_text)
+                   focus_level, focus_text, font, sharp_verdict, size_word, why_text)
 
 PANEL_W = 360
 IMG_W, IMG_H = 308, 182
@@ -68,11 +71,8 @@ class PhotoView(QWidget):
                     rad = max(r["head"][2] * t.width(), 4)
                     p.setPen(QPen(EYE, 1.5))
                     p.drawEllipse(c, rad, rad)
-                if r.get("focus"):
-                    c = pt(r["focus"]["x"], r["focus"]["y"])
-                    p.setPen(QPen(QColor(255, 77, 77), 1.5))
-                    p.drawLine(c + QPointF(-6, 0), c + QPointF(6, 0))
-                    p.drawLine(c + QPointF(0, -6), c + QPointF(0, 6))
+                from .viewer import draw_af
+                draw_af(p, r, t, pen=1.5, cross=6)
         if self.border is not None:
             p.setPen(QPen(self.border, 2))
             p.setBrush(Qt.NoBrush)
@@ -245,13 +245,15 @@ def _crops(paths_heads, size):
 
 
 def head_centre(r):
-    """Where the 100% crop is centred: the eye, else the top third of the bird box, else the middle."""
+    """Where the 100% crop is centred: the eye, else the top third of the bird box, else the sharpest spot of a
+    frame without a subject (analyze.measure_frame), else the middle."""
     if r.get("eye_ok") and r.get("head"):
         return r["head"][0], r["head"][1]
     b = r.get("bbox")
     if b:
         return (b[0] + b[2]) / 2, b[1] + (b[3] - b[1]) / 3
-    return 0.5, 0.5
+    from ..analyze import frame_spot
+    return frame_spot(r) or (0.5, 0.5)
 
 
 class EdgeHandle(QWidget):
@@ -328,9 +330,11 @@ def info_row(parent_layout, label, label_w=76):
 
 
 class DetailPanel(QWidget):
-    def __init__(self, page):
+    def __init__(self, page, viewer=False):
+        """page: the host (see the module's docstring); viewer: inside the big view (an opaque background, no
+        "big view" button, no key list: the big view lists its keys along its top)."""
         super().__init__(page)
-        self.page, self.rec, self.group = page, None, []
+        self.page, self.rec, self.group, self.viewer = page, None, [], viewer
         self._crop_cache = OrderedDict()  # (id, w, h) -> QImage
         self._jobs = set()
         self.setFixedWidth(PANEL_W)
@@ -384,7 +388,15 @@ class DetailPanel(QWidget):
         self.camera = CaptionLabel()
         self.camera.setWordWrap(True)
         sp_row = QHBoxLayout()
+        sp_row.setSpacing(4)
         sp_row.addWidget(self.species, 1)
+        from qfluentwidgets import TransparentToolButton
+        self.sp_btn = TransparentToolButton(FIF.EDIT)
+        self.sp_btn.setFixedSize(26, 26)
+        self.sp_btn.setFocusPolicy(Qt.NoFocus)
+        self.sp_btn.setToolTip(tr("更正鸟种 · E：选中多张时一起修改"))
+        self.sp_btn.clicked.connect(lambda: self.page.species_key())
+        sp_row.addWidget(self.sp_btn, 0, Qt.AlignTop)
         sp_row.addWidget(self.rank, 0, Qt.AlignTop)
         lay.addLayout(sp_row)
         lay.addWidget(self.camera)
@@ -407,7 +419,7 @@ class DetailPanel(QWidget):
         rows_lay.setContentsMargins(0, 0, 0, 0)
         rows_lay.setSpacing(6)
         self.rows = {}
-        for key, label in (("sharp", tr("清晰度")), ("expo", tr("曝光")), ("size", tr("鸟身占比"))):
+        for key, label in (("sharp", tr("清晰度")), ("focus", tr("对焦点")), ("expo", tr("曝光")), ("size", tr("鸟身占比"))):
             self.rows[key] = info_row(rows_lay, label)
         lay.addSpacing(2)
         lay.addWidget(self.eval_box)
@@ -456,9 +468,12 @@ class DetailPanel(QWidget):
         lay.addLayout(btns)
         from .ui import KeyCaps
         self.keys = KeyCaps([(tr("回车"), tr("保留")), ("X", tr("删除")), ("F", tr("精选")), (tr("空格"), tr("大图")),
-                             ("C", tr("对比")), ("← → ↑ ↓", tr("选择")), ("Tab", tr("下一组")), ("N", tr("不是鸟")), ("I", tr("收起面板"))])
+                             ("E", tr("改鸟种")), ("C", tr("对比")), ("← → ↑ ↓", tr("选择")), ("Shift", tr("多选")),
+                             ("Tab", tr("下一组")), ("N", tr("不是鸟")), ("I", tr("收起面板"))])
         lay.addWidget(self.keys)
         lay.addStretch(1)
+        if viewer:
+            self.keys.hide()
 
         self.keep_btn.clicked.connect(lambda: self.page.decide_cur("keep"))
         self.del_btn.clicked.connect(lambda: self.page.decide_cur("delete"))
@@ -471,6 +486,8 @@ class DetailPanel(QWidget):
     def paintEvent(self, _):
         p = QPainter(self)
         dark = isDarkTheme()
+        if self.viewer:  # over the big view's own (dialog) background
+            p.fillRect(self.rect(), QColor(32, 32, 32) if dark else QColor(243, 243, 243))
         p.fillRect(self.rect(), QColor(255, 255, 255, 5) if dark else QColor(0, 0, 0, 5))
         p.setPen(QColor(255, 255, 255, 16) if dark else QColor(0, 0, 0, 22))
         p.drawLine(0, 0, 0, self.height())
@@ -485,21 +502,25 @@ class DetailPanel(QWidget):
                                % (("rgba(239,95,92,26)", "rgba(239,95,92,64)") if dark else
                                   ("rgba(239,95,92,20)", "rgba(239,95,92,80)")))
         self.why_title.setStyleSheet("color: %s; border: none; background: transparent" % ("#ffb4b2" if dark else "#b42318"))
-        self.why_text.setStyleSheet("border: none; background: transparent")
+        # its own colour: the label's stylesheet is replaced here, and the big view's dialog has a dark palette
+        self.why_text.setStyleSheet("color: %s; border: none; background: transparent" % ("#e6e6e6" if dark else "#3a1d1b"))
         visible = rec is not None
         for w in (self.photo, self.crop_a, self.crop_b, self.cap_a, self.cap_b, self.badge, self.star, self.name,
-                  self.rank, self.species, self.camera, self.chips, self.why, self.eval_box, self.score_box, self.keep_btn,
+                  self.rank, self.species, self.sp_btn, self.camera, self.chips, self.why, self.eval_box, self.score_box, self.keep_btn,
                   self.del_btn, self.pick_btn, self.view_btn):
             w.setVisible(visible)
+        self.view_btn.setVisible(visible and not self.viewer)
         if not visible:
             return
         dec = rec.get("decision")
         col = KEEP if dec == "keep" else DELETE if dec == "delete" else QColor(140, 140, 140)
         # photo: the cached thumbnail now, the original's head crops when they are loaded
-        thumb = self.page.cache / "thumbs" / f"{rec['id']}.jpg"
-        pix = thumb_pixmap(thumb, IMG_W, IMG_H, self.devicePixelRatioF())
-        self.photo.set(pix.toImage() if not pix.isNull() else None, rec)
-        ranked = rec.get("status") in ("bird", "subject") and dec in ("keep", "delete")
+        cache = getattr(self.page, "cache", None)
+        pix = thumb_pixmap(cache / "thumbs" / f"{rec['id']}.jpg", IMG_W, IMG_H, self.devicePixelRatioF()) \
+            if cache is not None else None
+        self.photo.set(pix.toImage() if pix is not None and not pix.isNull() else None, rec)
+        from ..grouping import is_ranked
+        ranked = is_ranked(rec) and dec in ("keep", "delete")
         self.badge.set(badge_text(rec) + (tr("·手动") if is_manual(rec) else ""), col)
         self.star.set(tr("★ 精选"), GOLD)
         self.star.setVisible(is_pick(rec))
@@ -507,6 +528,7 @@ class DetailPanel(QWidget):
         self.rank.setText(tr("组内 #{k} / {n}", k=rec.get("rank"), n=len(group)) if ranked and rec.get("rank") else "")
         sp = species_text(rec)
         self.species.setText(sp if sp else meta_text(rec))
+        self.sp_btn.setVisible(rec.get("status") == "bird")
         info = rec.get("info") or {}
         self.camera.setText(camera_line(info) or tr("未读取到相机信息"))
         self.camera.setVisible(True)
@@ -529,14 +551,20 @@ class DetailPanel(QWidget):
             parts = []
             if rec.get("eye_ok") and rec.get("eye_sharp"):
                 parts.append(tr("头部 {e}", e=f"{rec['eye_sharp']:.0f}"))
-            parts.append(tr("鸟身 {b}", b=f"{rec.get('bird_sharp', 0):.0f}"))
+            parts.append(tr("鸟身 {b}", b=f"{rec.get('bird_sharp', 0):.0f}") if rec.get("status") == "bird" else
+                         tr("主体 {b}", b=f"{rec.get('bird_sharp', 0):.0f}") if rec.get("bbox") else
+                         tr("画面最清晰处 {b}", b=f"{rec.get('bird_sharp', 0):.0f}"))
             if ref is not None and ref is not rec:
                 parts.append(tr("本组最佳 {ref}：{v}", ref=ref["path"].rsplit("/", 1)[-1].rsplit(".", 1)[0],
                                 v=" / ".join(f"{ref[k]:.0f}" for k in ("eye_sharp", "bird_sharp")
                                              if ref.get(k) and (k != "eye_sharp" or ref.get("eye_ok")))))
-            if rec.get("status") == "bird":
-                parts.append(focus_sentence(rec))
             self._row("sharp", sw, sl, " · ".join(parts))
+            bird = rec.get("status") == "bird"
+            for w in self.rows["focus"]:
+                w.setVisible(bird)
+            if bird:
+                self._row("focus", focus_text(rec), focus_level(rec),
+                          tr("相机记录的对焦框 · 仅供参考，不影响评分与去留") if rec.get("focus") else "")
             xw, xl = expo_verdict(rec)
             ev = info.get("ev")
             self._row("expo", xw, xl, tr("高光溢出 {o}% · 暗部缺失 {u}%", o=f"{rec.get('over', 0) * 100:.1f}",
@@ -547,10 +575,13 @@ class DetailPanel(QWidget):
             self.rows["size"][0].setText(tr("鸟身占比") if rec.get("status") == "bird" else tr("主体占比"))
             self._row("size", f"{size_word(a)} · {a * 100:.1f}%", "neutral",
                       tr("本组最大 {p}%", p=f"{big * 100:.1f}") if len(best) > 1 else "")
+            for w in self.rows["size"]:  # a frame measured as a whole picture has no subject size
+                w.setVisible(bool(rec.get("bbox")) and (w is not self.rows["size"][2] or len(best) > 1))
             t = rec.get("terms") or {}
             for k, b in self.bars.items():
                 b.set(t.get(k, 0.0))
             self.bars["eye"].setVisible(rec.get("status") == "bird")
+            self.bars["size"].setVisible(bool(rec.get("bbox")))
             self.total.setText(f"{rec.get('score', 0):.2f}")
             self.expo_note.setText(tr("曝光项 {v}：高光溢出与暗部缺失扣分，画面偏亮时略有加分", v=f"{t.get('expo', 0):+.2f}"))
         self.pick_btn.setEnabled(rec.get("status") == "bird" and dec == "keep")

@@ -8,9 +8,12 @@ star ratings.
 Where the executable is looked for, in order:
   1. BIRDCULL_EXIFTOOL (full path to the executable)
   2. <BirdCull>/exiftool/ next to the birdcull package: the packaged app's
-     _internal/exiftool/, or exiftool/ in a source checkout (filled by
-     `python -m birdcull setup`)
+     _internal/exiftool/ (macOS: BirdCull.app/Contents/Resources/exiftool/),
+     or exiftool/ in a source checkout (filled by `python -m birdcull setup`):
+     exiftool.exe on Windows, the Perl script exiftool + lib/ elsewhere
   3. exiftool on PATH
+
+The Perl script runs through the system's Perl (macOS ships /usr/bin/perl).
 
 With -stay_open the process keeps waiting on its stdin even after BirdCull is
 gone, so it is closed at exit (atexit) and, on Windows, also tied to BirdCull's
@@ -44,6 +47,20 @@ def find():
         if p.is_file():
             return str(p)
     return shutil.which("exiftool")
+
+
+def command(exe):
+    """The argv prefix that runs exe: a Perl script goes through perl, so it runs even when it lost its
+    executable bit (copied from a zip, a DMG) and when the GUI app's PATH is the bare system one."""
+    if os.name != "nt" and not str(exe).lower().endswith(".exe"):
+        try:
+            with open(exe, "rb") as f:
+                first = f.readline(200)
+        except OSError:
+            first = b""
+        if first.startswith(b"#!") and b"perl" in first:
+            return [shutil.which("perl") or "/usr/bin/perl", str(exe)]
+    return [str(exe)]
 
 
 def _end_with_us(proc):
@@ -91,7 +108,7 @@ class ExifTool:
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         # cwd is ExifTool's own folder: callers must pass absolute paths
         self.proc = subprocess.Popen(
-            [exe, "-stay_open", "True", "-@", "-", "-common_args", "-charset", "filename=utf8"],
+            command(exe) + ["-stay_open", "True", "-@", "-", "-common_args", "-charset", "filename=utf8"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             cwd=str(Path(exe).parent), creationflags=flags)
         _end_with_us(self.proc)
